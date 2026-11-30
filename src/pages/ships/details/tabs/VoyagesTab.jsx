@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { Ship } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
@@ -88,6 +88,7 @@ function getAppliedFilters(params) {
 export default function VoyagesTab({ voyage }) {
   const { formatNumber } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { state: navigationState } = useLocation();
 
   const shipId = voyage?.vessel_id ?? voyage?.id;
   const page = positiveInteger(searchParams.get("page"), 1);
@@ -146,7 +147,7 @@ export default function VoyagesTab({ voyage }) {
         next.set("page", "1");
         return next;
       },
-      { replace: true },
+      { replace: true, state: navigationState },
     );
   }
 
@@ -162,7 +163,7 @@ export default function VoyagesTab({ voyage }) {
 
         return next;
       },
-      { replace: true },
+      { replace: true, state: navigationState },
     );
   }
 
@@ -173,7 +174,7 @@ export default function VoyagesTab({ voyage }) {
         next.set("page", String(nextPage));
         return next;
       },
-      { replace: true },
+      { replace: true, state: navigationState },
     );
   }
 
@@ -185,7 +186,7 @@ export default function VoyagesTab({ voyage }) {
         next.set("page", "1");
         return next;
       },
-      { replace: true },
+      { replace: true, state: navigationState },
     );
   }
 

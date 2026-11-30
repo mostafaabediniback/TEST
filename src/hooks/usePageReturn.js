@@ -11,24 +11,25 @@ function remember(key, value) {
 }
 
 export function usePageState(name, initialValue) {
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   const navigationType = useNavigationType();
-  const cacheKey = `${key}:${name}`;
+  const cacheKey = JSON.stringify([pathname, key, name]);
+  const getInitialValue = () =>
+    typeof initialValue === "function" ? initialValue() : initialValue;
   const [snapshot, setSnapshot] = useState(() => ({
     key: cacheKey,
-    value: entries.has(cacheKey)
-      ? entries.get(cacheKey)
-      : typeof initialValue === "function"
-        ? initialValue()
-        : initialValue,
+    pathname,
+    value: entries.has(cacheKey) ? entries.get(cacheKey) : getInitialValue(),
   }));
   let value = snapshot.value;
   if (snapshot.key !== cacheKey) {
     value =
       navigationType === "POP" && entries.has(cacheKey)
         ? entries.get(cacheKey)
-        : snapshot.value;
-    setSnapshot({ key: cacheKey, value });
+        : navigationType !== "POP" && snapshot.pathname === pathname
+          ? snapshot.value
+          : getInitialValue();
+    setSnapshot({ key: cacheKey, pathname, value });
   }
   useLayoutEffect(() => {
     remember(cacheKey, value);
@@ -36,6 +37,7 @@ export function usePageState(name, initialValue) {
   function setValue(next) {
     setSnapshot((current) => ({
       key: cacheKey,
+      pathname,
       value: typeof next === "function" ? next(current.value) : next,
     }));
   }
@@ -58,12 +60,12 @@ export function usePageBack(fallback) {
 }
 
 export function usePageScroll(name, ready = true) {
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   const ref = useRef(null);
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || !ready) return;
-    const cacheKey = `${key}:scroll:${name}`;
+    const cacheKey = JSON.stringify([pathname, key, "scroll", name]);
     const saved = entries.get(cacheKey) ?? { top: 0, left: 0 };
     let restoring = true;
     const restore = () => {
@@ -95,6 +97,6 @@ export function usePageScroll(name, ready = true) {
       for (const event of ["wheel", "touchstart", "pointerdown", "keydown"])
         element.removeEventListener(event, interact);
     };
-  }, [key, name, ready]);
+  }, [key, pathname, name, ready]);
   return ref;
 }

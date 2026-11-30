@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import ReactECharts from "echarts-for-react";
 import { format, parseISO } from "date-fns";
 import { Anchor, Building2, MapPin, Route, Ship } from "lucide-react";
@@ -49,8 +50,7 @@ function toUnixSeconds(date) {
   return date ? Math.floor(date.getTime() / 1000) : undefined;
 }
 
-function readFiltersFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+function readFiltersFromUrl(params) {
   const urlInterval = params.get("interval");
   const fromValue = params.get("from");
   const toValue = params.get("to");
@@ -86,36 +86,28 @@ export default function Home() {
   const { locale } = useLocale();
   const chartFontFamily = locale === "en" ? "Roboto" : "Sahel";
 
-  const [initialFilters] = useState(readFiltersFromUrl);
-  const [interval, setInterval] = useState(initialFilters.interval);
-  const [dateRange, setDateRange] = useState(initialFilters.dateRange);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { interval, dateRange } = useMemo(
+    () => readFiltersFromUrl(searchParams),
+    [searchParams],
+  );
   const [chartType, setChartType] = useState("line");
 
-  // Keep the URL in sync with the selected filters.
-  useEffect(() => {
+  function updateFilters(nextInterval, nextDateRange) {
     const params = new URLSearchParams();
+    if (nextInterval !== "day") params.set("interval", nextInterval);
+    if (nextDateRange.from) params.set("from", nextDateRange.from.toISOString());
+    if (nextDateRange.to) params.set("to", nextDateRange.to.toISOString());
+    setSearchParams(params, { replace: true });
+  }
 
-    if (interval !== "day") params.set("interval", interval);
-    if (dateRange.from) params.set("from", dateRange.from.toISOString());
-    if (dateRange.to) params.set("to", dateRange.to.toISOString());
+  function setInterval(nextInterval) {
+    updateFilters(nextInterval, dateRange);
+  }
 
-    const query = params.toString();
-    const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
-
-    window.history.replaceState(null, "", url);
-  }, [interval, dateRange]);
-
-  // Restore filters when navigating with the browser back/forward buttons.
-  useEffect(() => {
-    function handlePopState() {
-      const filters = readFiltersFromUrl();
-      setInterval(filters.interval);
-      setDateRange(filters.dateRange);
-    }
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  function setDateRange(nextDateRange) {
+    updateFilters(interval, nextDateRange);
+  }
 
   const validRange =
     !dateRange.from || !dateRange.to || dateRange.from <= dateRange.to;
@@ -200,8 +192,7 @@ export default function Home() {
   }, [records, interval, chartType, chartFontFamily]);
 
   function resetFilters() {
-    setInterval("day");
-    setDateRange({ from: undefined, to: undefined });
+    updateFilters("day", {});
   }
 
   return (

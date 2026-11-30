@@ -1,3 +1,4 @@
+import { getDetailTabSearchParams } from "@/lib/detailTabSearch";
 import { usePageBack, usePageScroll } from "@/hooks/usePageReturn";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,7 +7,6 @@ import { usePortDetails } from "@/hooks/usePortDetails";
 import { getMapSelectionNavigation } from "@/lib/map/mapSelection";
 import { getPortCoordinates } from "@/lib/map/portMarkers";
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
 import {
   useLocation,
   useNavigate,
@@ -29,29 +29,13 @@ export default function PortDetails() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get("tab");
-  const activeUrlTab = tabs.includes(tabFromUrl) ? tabFromUrl : "Overview";
-  const [activeTab, setActiveTab] = useState(activeUrlTab);
-
-  useEffect(() => {
-    setActiveTab(activeUrlTab);
-  }, [activeUrlTab]);
+  const activeTab = tabs.includes(tabFromUrl) ? tabFromUrl : "Overview";
 
   function handleTabChange(tab) {
-    if (!tabs.includes(tab)) return;
+    if (!tabs.includes(tab) || tab === activeTab) return;
 
-    setActiveTab(tab);
     setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-
-        if (tab === "Overview") {
-          next.delete("tab");
-        } else {
-          next.set("tab", tab);
-        }
-
-        return next;
-      },
+      (current) => getDetailTabSearchParams(current, tab),
       { replace: true, state: location.state },
     );
   }
@@ -121,12 +105,13 @@ export default function PortDetails() {
         <div className="mx-auto max-w-[1600px] p-4 md:p-6">
           {activeTab === "Overview" ? (
             <PortOverview
+              key={id}
               port={port}
               onShowOnMap={handleShowOnMap}
               canShowOnMap={Boolean(mapTarget)}
             />
           ) : ActiveTabPage ? (
-            <ActiveTabPage port={port} portId={id} />
+            <ActiveTabPage key={`${id}:${activeTab}`} port={port} portId={id} />
           ) : null}
         </div>
       </div>

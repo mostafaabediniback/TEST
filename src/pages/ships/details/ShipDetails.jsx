@@ -1,3 +1,4 @@
+import { getDetailTabSearchParams } from "@/lib/detailTabSearch";
 import { useEffect, useState } from "react";
 import {
   useLocation,
@@ -44,8 +45,7 @@ export default function ShipDetails() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get("tab");
-  const activeUrlTab = tabs.includes(tabFromUrl) ? tabFromUrl : "Overview";
-  const [activeTab, setActiveTab] = useState(activeUrlTab);
+  const activeTab = tabs.includes(tabFromUrl) ? tabFromUrl : "Overview";
 
   const seed =
     String(location.state?.ship?.id) === id ? location.state.ship : { id };
@@ -77,10 +77,6 @@ export default function ShipDetails() {
   const [photoObjectUrl, setPhotoObjectUrl] = useState("");
 
   useEffect(() => {
-    setActiveTab(activeUrlTab);
-  }, [activeUrlTab]);
-
-  useEffect(() => {
     if (!photoBlob) {
       setPhotoObjectUrl("");
       return;
@@ -101,21 +97,10 @@ export default function ShipDetails() {
   const scrollRef = usePageScroll("ship-details");
 
   function handleTabChange(tab) {
-    if (!tabs.includes(tab)) return;
+    if (!tabs.includes(tab) || tab === activeTab) return;
 
-    setActiveTab(tab);
     setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-
-        if (tab === "Overview") {
-          next.delete("tab");
-        } else {
-          next.set("tab", tab);
-        }
-
-        return next;
-      },
+      (current) => getDetailTabSearchParams(current, tab),
       { replace: true, state: location.state },
     );
   }
@@ -159,6 +144,7 @@ export default function ShipDetails() {
         <div className="mx-auto max-w-[1600px] p-4 md:p-6">
           {activeTab === "Overview" ? (
             <VesselOverview
+              key={id}
               id={id}
               ship={ship}
               position={position}
@@ -173,6 +159,7 @@ export default function ShipDetails() {
             />
           ) : ActiveTabPage ? (
             <ActiveTabPage
+              key={`${id}:${activeTab}`}
               ship={ship}
               position={position}
               voyage={voyage}
