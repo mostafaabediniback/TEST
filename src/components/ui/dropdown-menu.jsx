@@ -8,7 +8,7 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function DropdownMenu({ ...props }) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+  return <MenuPrimitive.Root data-slot="dropdown-menu" modal={false} {...props} />;
 }
 
 function DropdownMenuTrigger({ ...props }) {
@@ -26,6 +26,7 @@ function DropdownMenuContent({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
+        positionMethod="fixed"
         className="isolate z-[1200] outline-none"
         align={align}
         alignOffset={alignOffset}

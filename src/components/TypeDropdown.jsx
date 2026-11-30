@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useAnchoredDropdown } from "@/hooks/useAnchoredDropdown";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 import { useNavigationalStatuses } from "@/hooks/useNavigationalStatuses";
@@ -11,7 +12,6 @@ export default function TypeDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [menuStyle, setMenuStyle] = useState({});
 
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
@@ -30,50 +30,7 @@ export default function TypeDropdown({
     status.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
-  useEffect(() => {
-    if (!open) return;
-
-    function positionMenu() {
-      const rect = buttonRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      const width = Math.min(rect.width, window.innerWidth - 16);
-      const left = Math.min(
-        Math.max(8, rect.left),
-        window.innerWidth - width - 8,
-      );
-
-      setMenuStyle({
-        position: "fixed",
-        top: rect.bottom + 4,
-        left,
-        width,
-        zIndex: 9999,
-      });
-    }
-
-    function closeOnOutsideClick(event) {
-      if (
-        !buttonRef.current?.contains(event.target) &&
-        !menuRef.current?.contains(event.target)
-      ) {
-        setOpen(false);
-      }
-    }
-
-    positionMenu();
-    searchRef.current?.focus();
-
-    window.addEventListener("resize", positionMenu);
-    window.addEventListener("scroll", positionMenu, true);
-    document.addEventListener("mousedown", closeOnOutsideClick);
-
-    return () => {
-      window.removeEventListener("resize", positionMenu);
-      window.removeEventListener("scroll", positionMenu, true);
-      document.removeEventListener("mousedown", closeOnOutsideClick);
-    };
-  }, [open]);
+  useAnchoredDropdown({ open, setOpen, anchorRef: buttonRef, menuRef, searchRef });
 
   function selectStatus(status) {
     if (multiple) {
@@ -146,10 +103,9 @@ export default function TypeDropdown({
         createPortal(
           <div
             ref={menuRef}
-            style={menuStyle}
-            className="overflow-hidden rounded-md border bg-background shadow-xl"
+            className="fixed invisible z-[12000] flex min-w-0 flex-col overflow-hidden rounded-md border bg-background shadow-xl"
           >
-            <div className="border-b p-2">
+            <div className="shrink-0 border-b p-2">
               <input
                 ref={searchRef}
                 value={search}
@@ -160,7 +116,7 @@ export default function TypeDropdown({
               />
             </div>
 
-            <div className="max-h-64 overflow-y-auto p-1">
+            <div className="min-h-0 max-h-64 overflow-y-auto overscroll-contain p-1">
               <button
                 type="button"
                 onClick={clearSelection}
@@ -215,7 +171,7 @@ export default function TypeDropdown({
             </div>
 
             {multiple && (
-              <div className="border-t p-2 text-right">
+              <div className="shrink-0 border-t p-2 text-right">
                 <button
                   type="button"
                   onClick={() => setOpen(false)}

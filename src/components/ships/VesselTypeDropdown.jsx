@@ -1,16 +1,16 @@
+import { useAnchoredDropdown } from "@/hooks/useAnchoredDropdown";
 import {
   VESSEL_TYPE_GROUPS,
   getVesselTypeGroupState,
   updateVesselTypeSelection,
 } from "@/lib/vesselTypes";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 
 export default function VesselTypeDropdown({ selected, onChange }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [menuStyle, setMenuStyle] = useState({});
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
@@ -33,49 +33,7 @@ export default function VesselTypeDropdown({ selected, onChange }) {
       ? "selected Vessel Type/Subtype"
       : `${selected.length} vessel type${selected.length === 1 ? "" : "s"} selected`;
 
-  useEffect(() => {
-    if (!open) return;
-
-    function positionMenu() {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      const menuWidth = Math.min(rect.width, window.innerWidth - 16);
-      const left = Math.min(
-        Math.max(8, rect.left),
-        window.innerWidth - menuWidth - 8,
-      );
-
-      setMenuStyle({
-        position: "fixed",
-        top: rect.bottom + 4,
-        left,
-        width: menuWidth,
-        zIndex: 9999,
-      });
-    }
-
-    function closeOnOutsideClick(event) {
-      if (
-        !containerRef.current?.contains(event.target) &&
-        !menuRef.current?.contains(event.target)
-      ) {
-        setOpen(false);
-      }
-    }
-
-    positionMenu();
-    searchRef.current?.focus();
-    window.addEventListener("resize", positionMenu);
-    window.addEventListener("scroll", positionMenu, true);
-    document.addEventListener("mousedown", closeOnOutsideClick);
-
-    return () => {
-      window.removeEventListener("resize", positionMenu);
-      window.removeEventListener("scroll", positionMenu, true);
-      document.removeEventListener("mousedown", closeOnOutsideClick);
-    };
-  }, [open]);
+  useAnchoredDropdown({ open, setOpen, anchorRef: containerRef, menuRef, searchRef });
 
   function toggleType(type, checked) {
     onChange(updateVesselTypeSelection(selected, [type], checked));
@@ -133,17 +91,16 @@ export default function VesselTypeDropdown({ selected, onChange }) {
         createPortal(
           <div
             ref={menuRef}
-            style={menuStyle}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 event.preventDefault();
                 setOpen(false);
-                buttonRef.current?.focus();
+                buttonRef.current?.focus({ preventScroll: true });
               }
             }}
-            className="overflow-hidden rounded-md border bg-background shadow-xl"
+            className="fixed invisible z-[12000] flex min-w-0 flex-col overflow-hidden rounded-md border bg-background shadow-xl"
           >
-            <div className="border-b p-2">
+            <div className="shrink-0 border-b p-2">
               <input
                 ref={searchRef}
                 value={search}
@@ -157,7 +114,7 @@ export default function VesselTypeDropdown({ selected, onChange }) {
               />
             </div>
 
-            <div className="max-h-64 overflow-y-auto p-2">
+            <div className="min-h-0 max-h-64 overflow-y-auto overscroll-contain p-2">
               {filteredGroups.map((group) => {
                 const state = getVesselTypeGroupState(selected, group);
 
