@@ -1,6 +1,4 @@
-import { useDropdownPosition } from "@/hooks/useDropdownPosition";
-import DropdownDoneButton from "@/components/DropdownDoneButton";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 import { useNavigationalStatuses } from "@/hooks/useNavigationalStatuses";
@@ -13,6 +11,7 @@ export default function TypeDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [menuStyle, setMenuStyle] = useState({});
 
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
@@ -31,13 +30,50 @@ export default function TypeDropdown({
     status.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
-  const menuStyle = useDropdownPosition({
-    open,
-    setOpen,
-    anchorRef: buttonRef,
-    menuRef,
-    searchRef,
-  });
+  useEffect(() => {
+    if (!open) return;
+
+    function positionMenu() {
+      const rect = buttonRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const width = Math.min(rect.width, window.innerWidth - 16);
+      const left = Math.min(
+        Math.max(8, rect.left),
+        window.innerWidth - width - 8,
+      );
+
+      setMenuStyle({
+        position: "fixed",
+        top: rect.bottom + 4,
+        left,
+        width,
+        zIndex: 9999,
+      });
+    }
+
+    function closeOnOutsideClick(event) {
+      if (
+        !buttonRef.current?.contains(event.target) &&
+        !menuRef.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    positionMenu();
+    searchRef.current?.focus();
+
+    window.addEventListener("resize", positionMenu);
+    window.addEventListener("scroll", positionMenu, true);
+    document.addEventListener("mousedown", closeOnOutsideClick);
+
+    return () => {
+      window.removeEventListener("resize", positionMenu);
+      window.removeEventListener("scroll", positionMenu, true);
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+    };
+  }, [open]);
 
   function selectStatus(status) {
     if (multiple) {
@@ -80,7 +116,7 @@ export default function TypeDropdown({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="flex h-full min-w-0 flex-1 items-center justify-between text-start focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex h-full min-w-0 flex-1 items-center justify-between text-left focus-visible:outline-2 focus-visible:outline-ring"
         >
           <span
             className={`truncate ${
@@ -89,7 +125,7 @@ export default function TypeDropdown({
           >
             {buttonLabel}
           </span>
-          <span aria-hidden="true" className="ms-2">
+          <span aria-hidden="true" className="ml-2">
             ▾
           </span>
         </button>
@@ -99,7 +135,7 @@ export default function TypeDropdown({
             type="button"
             aria-label="Clear selected status"
             onClick={clearFromIcon}
-            className="ms-1 inline-flex shrink-0 items-center justify-center rounded p-1 text-muted-foreground hover:bg-accent hover:text-red-600 focus-visible:outline-2 focus-visible:outline-ring"
+            className="ml-1 inline-flex shrink-0 items-center justify-center rounded p-1 text-muted-foreground hover:bg-accent hover:text-red-600 focus-visible:outline-2 focus-visible:outline-ring"
           >
             <Trash2 aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -111,9 +147,9 @@ export default function TypeDropdown({
           <div
             ref={menuRef}
             style={menuStyle}
-            className="flex flex-col overflow-hidden rounded-md border bg-background shadow-xl"
+            className="overflow-hidden rounded-md border bg-background shadow-xl"
           >
-            <div className="shrink-0 border-b p-2">
+            <div className="border-b p-2">
               <input
                 ref={searchRef}
                 value={search}
@@ -124,11 +160,11 @@ export default function TypeDropdown({
               />
             </div>
 
-            <div className="min-h-0 max-h-64 overflow-y-auto overscroll-contain p-1">
+            <div className="max-h-64 overflow-y-auto p-1">
               <button
                 type="button"
                 onClick={clearSelection}
-                className="w-full rounded px-3 py-2 text-start text-sm hover:bg-accent"
+                className="w-full rounded px-3 py-2 text-left text-sm hover:bg-accent"
               >
                 Clear selection
               </button>
@@ -156,7 +192,7 @@ export default function TypeDropdown({
                       type="button"
                       onClick={() => selectStatus(status)}
                       aria-selected={isSelected}
-                      className="flex w-full items-center gap-2 rounded px-3 py-2 text-start text-sm hover:bg-accent aria-selected:bg-accent"
+                      className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm hover:bg-accent aria-selected:bg-accent"
                     >
                       {multiple && (
                         <input
@@ -179,10 +215,15 @@ export default function TypeDropdown({
             </div>
 
             {multiple && (
-              <DropdownDoneButton onClick={() => {
-                setOpen(false);
-                buttonRef.current?.querySelector("button")?.focus({ preventScroll: true });
-              }} />
+              <div className="border-t p-2 text-right">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+                >
+                  Done
+                </button>
+              </div>
             )}
           </div>,
           document.body,

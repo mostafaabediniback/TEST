@@ -1,5 +1,5 @@
 import { usePageState, usePageScroll } from "@/hooks/usePageReturn";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getShipDetailsNavigation } from "@/lib/shipNavigation";
 import { getVesselTypeFilter } from "@/lib/vesselTypes";
 import { Ship } from "lucide-react";
@@ -51,6 +51,7 @@ function filtersFromSearchParams(searchParams, fallback = {}) {
 export default function Ships() {
   const { t, direction } = useLocale();
   const scrollRef = usePageScroll("table");
+  const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -200,15 +201,16 @@ export default function Ships() {
     setPage(1);
   }
 
-  function getDetailsNavigation(ship) {
+  function showDetails(ship) {
     const tableState = { filters, page, pageSize, visibleColumns };
 
-    return getShipDetailsNavigation(ship, {
+    const target = getShipDetailsNavigation(ship, {
       source: "table",
       returnTo: location.pathname + location.search,
       tableState,
     });
 
+    navigate(target.to, { state: target.state });
   }
 
   function toggleColumn(key, checked) {
@@ -259,7 +261,7 @@ export default function Ships() {
             error={error}
             filters={filters}
             onImoStatusChange={handleImoStatusChange}
-            getDetailsNavigation={getDetailsNavigation}
+            onViewDetails={showDetails}
           />
         </Card>
 

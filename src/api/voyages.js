@@ -6,11 +6,12 @@ export async function getVoyages({
   page = 1,
   page_size = 20,
   id,
-  ship_id,
+  vessel_imo,
+  vessel_id,
   departure_port_id,
   arrival_port_id,
-  ship_type,
-  ship_subtype,
+  vessel_type,
+  vessel_subtype,
   departure_time_from,
   departure_time_to,
   arrival_time_from,
@@ -28,7 +29,8 @@ export async function getVoyages({
     page,
     page_size,
     id,
-    ship_id,
+    vessel_imo,
+    vessel_id,
     departure_port_id,
     arrival_port_id,
     departure_time_from: toUnixSeconds(departure_time_from),
@@ -50,21 +52,21 @@ export async function getVoyages({
   }
 
   // Append each type as a repeated query parameter, like:
-  // ?ship_type=...&ship_type=...
-  for (const type of Array.isArray(ship_type)
-    ? ship_type
-    : ship_type == null
+  // ?vessel_type=...&vessel_type=...
+  for (const type of Array.isArray(vessel_type)
+    ? vessel_type
+    : vessel_type == null
       ? []
-      : [ship_type]) {
-    if (type) params.append("ship_type", type);
+      : [vessel_type]) {
+    if (type) params.append("vessel_type", type);
   }
 
-  for (const subtype of Array.isArray(ship_subtype)
-    ? ship_subtype
-    : ship_subtype == null
+  for (const subtype of Array.isArray(vessel_subtype)
+    ? vessel_subtype
+    : vessel_subtype == null
       ? []
-      : [ship_subtype]) {
-    if (subtype) params.append("ship_subtype", subtype);
+      : [vessel_subtype]) {
+    if (subtype) params.append("vessel_subtype", subtype);
   }
 
   const response = await axiosClient.get("/mersad/voyages", { params });

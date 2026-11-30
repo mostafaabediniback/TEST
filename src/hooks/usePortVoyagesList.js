@@ -6,8 +6,8 @@ export function usePortVoyagesList(id, filters = {}, options = {}) {
   const params = {
     page: 1,
     page_size: 20,
-    port_type: "arrival",
-    arrival_type: "expected",
+    port_type: "all",
+    arrival_type: "all",
     sort_by: "id",
     sort_order: "asc",
     ...filters,

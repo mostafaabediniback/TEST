@@ -89,7 +89,7 @@ export default function VoyagesTab({ voyage }) {
   const { formatNumber } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const shipId = voyage?.ship_id ?? voyage?.id;
+  const shipId = voyage?.vessel_id ?? voyage?.id;
   const page = positiveInteger(searchParams.get("page"), 1);
   const pageSize = positiveInteger(searchParams.get("page_size"), 20);
   const appliedFilters = getAppliedFilters(searchParams);
@@ -229,33 +229,31 @@ export default function VoyagesTab({ voyage }) {
               />
             </label>
 
-            <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+            <label className="flex flex-col gap-1.5 text-sm">
               <span className="font-medium text-slate-700">
                 Departure date and time
               </span>
               <DateRangeFilter
-                label="Departure date and time"
                 className="w-full"
                 dateRange={filters.departureRange}
                 onDateRangeChange={(range) =>
                   updateFilter("departureRange", range)
                 }
               />
-            </div>
+            </label>
 
-            <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+            <label className="flex flex-col gap-1.5 text-sm">
               <span className="font-medium text-slate-700">
                 Arrival date and time
               </span>
               <DateRangeFilter
-                label="Arrival date and time"
                 className="w-full"
                 dateRange={filters.arrivalRange}
                 onDateRangeChange={(range) =>
                   updateFilter("arrivalRange", range)
                 }
               />
-            </div>
+            </label>
           </div>
 
           <div className="mt-4 flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 p-4 pt-4 sm:flex-row sm:justify-end">

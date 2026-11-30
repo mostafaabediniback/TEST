@@ -28,7 +28,9 @@ export default function PortsPagination({
             <select
               id={pageSizeId}
               value={pageSize}
-              onChange={(event) => onPageSizeChange(Number(event.target.value))}
+              onChange={(event) =>
+                onPageSizeChange(Number(event.target.value))
+              }
               className="h-8 rounded-lg border border-input bg-background px-2 text-sm"
             >
               {[5, 10, 20, 50, 100].map((size) => (
@@ -58,7 +60,7 @@ export default function PortsPagination({
           size="sm"
           className="min-w-0 flex-1 sm:flex-none"
           disabled={page <= 1 || isPending}
-          onClick={() => onPageChange((current) => current - 1)}
+          onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
           {t("previous")}
@@ -69,7 +71,7 @@ export default function PortsPagination({
           size="sm"
           className="min-w-0 flex-1 sm:flex-none"
           disabled={page >= pageCount || isPending}
-          onClick={() => onPageChange((current) => current + 1)}
+          onClick={() => onPageChange(page + 1)}
         >
           {t("next")}
           <ChevronRight className="rtl:rotate-180" aria-hidden="true" />

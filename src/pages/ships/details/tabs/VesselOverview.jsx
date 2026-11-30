@@ -1,5 +1,4 @@
 import { Ship, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
 import ShipPositionMap from "@/components/map/ShipPositionMap";
 import VoyageTimeline from "@/components/ships/VoyageTimeline";
 import DetailCard from "@/components/detail/DetailCard";
@@ -23,7 +22,6 @@ export default function VesselOverview({
   coordinates,
   imageUrl,
   onShowOnMap,
-  mapTo,
   canShowOnMap = false,
 }) {
   const { t } = useLocale();
@@ -131,8 +129,6 @@ export default function VesselOverview({
                   variant="outline"
                   onClick={onShowOnMap}
                   disabled={!canShowOnMap}
-                  nativeButton={false}
-                  render={mapTo ? <Link to={mapTo} /> : <span />}
                   className="absolute end-3 top-3 z-10 bg-background/95 shadow-sm"
                 >
                   <MapPin aria-hidden="true" />

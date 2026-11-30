@@ -23,8 +23,8 @@ i18n.use(initReactI18next).init({
     },
   },
 
-  lng: savedLanguage || "fa",
-  fallbackLng: "en",
+lng: savedLanguage || "en",
+fallbackLng: "en",
 
   interpolation: {
     escapeValue: false,

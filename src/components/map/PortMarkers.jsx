@@ -18,7 +18,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import MapPopup from "./MapPopup";
 import { usePortOverview } from "@/hooks/usePortOverview";
 import { createPortOverviewLayer } from "@/lib/map/portOverviewLayers";
@@ -33,6 +33,7 @@ const PORT_ICON = {
 };
 
 export default function PortMarkers({ ports = [], map, layerManager }) {
+  const navigate = useNavigate();
   const { t, direction } = useLocale();
   const [search, setSearch] = useSearchParams();
   const selectedId = search.get("portId");
@@ -232,9 +233,12 @@ export default function PortMarkers({ ports = [], map, layerManager }) {
 
             <PortPreview
               port={selected}
-              detailsTo={
+              onDetailsClick={
                 selected.id != null
-                  ? "/ports/" + encodeURIComponent(selected.id)
+                  ? () => {
+                      setSelectedPort(selected);
+                      navigate("/ports/" + encodeURIComponent(selected.id));
+                    }
                   : undefined
               }
             />
@@ -250,7 +254,7 @@ export default function PortMarkers({ ports = [], map, layerManager }) {
   );
 }
 // Port content is kept here; its visual layout follows the ship popup.
-function PortPreview({ port, detailsTo }) {
+function PortPreview({ port, onDetailsClick }) {
   const { locale, t, formatNumber } = useLocale();
   const [now, setNow] = useState(() => Date.now());
   const [failedImage, setFailedImage] = useState(null);
@@ -341,14 +345,15 @@ function PortPreview({ port, detailsTo }) {
           <p className="break-words font-semibold">{timezone ?? "—"}</p>
         </div>
       </div>
-      {detailsTo && (
+      {onDetailsClick && (
         <div className="mb-3 flex gap-2">
-          <Link
-            to={detailsTo}
-            className="flex-1 rounded-md bg-blue-600 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-blue-700"
+          <button
+            type="button"
+            onClick={onDetailsClick}
+            className="flex-1 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
           >
             {t("viewDetails")}
-          </Link>
+          </button>
         </div>
       )}
       <div className="grid grid-cols-3 divide-x rounded-md border text-xs rtl:divide-x-reverse">

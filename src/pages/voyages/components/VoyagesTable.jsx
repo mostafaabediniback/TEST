@@ -20,7 +20,7 @@ export default function VoyagesTable({
   isPending,
   isError,
   error,
-  getDetailsNavigation,
+  showDetails,
 }) {
   const { t, direction } = useLocale();
 
@@ -51,8 +51,8 @@ export default function VoyagesTable({
               <TableRow key={voyage.id}>
                 {displayedColumns.map(({ key }) => {
                   const value =
-                    key === "ship_details"
-                      ? [voyage.ship_type, voyage.ship_subtype]
+                    key === "vessel_details"
+                      ? [voyage.vessel_type, voyage.vessel_subtype]
                           .filter(Boolean)
                           .join(" / ")
                       : voyage[key];
@@ -63,8 +63,8 @@ export default function VoyagesTable({
                       : value;
 
                   const link =
-                    key === "ship_name" && voyage.ship_id != null
-                      ? `/ships/${encodeURIComponent(voyage.ship_id)}`
+                    key === "vessel_name" && voyage.vessel_id != null
+                      ? `/ships/${encodeURIComponent(voyage.vessel_id)}`
                       : key === "departure_port_name" &&
                           voyage.departure_port_id != null
                         ? `/ports/${encodeURIComponent(voyage.departure_port_id)}`
@@ -84,7 +84,7 @@ export default function VoyagesTable({
                         >
                           {displayValue}
                         </Link>
-                      ) : key === "ship_id" ? (
+                      ) : key === "vessel_id" ? (
                         <Badge variant="outline">{displayValue}</Badge>
                       ) : (
                         displayValue
@@ -97,12 +97,11 @@ export default function VoyagesTable({
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    disabled={voyage.ship_id == null}
+                    disabled={voyage.vessel_id == null}
                     aria-label={`${t("viewDetails")}: ${
-                      voyage.name ?? voyage.ship_id
+                      voyage.name ?? voyage.vessel_id
                     }`}
-                    nativeButton={false}
-                    render={voyage.ship_id != null ? <Link {...getDetailsNavigation(voyage)} /> : <span />}
+                    onClick={() => showDetails(voyage)}
                   >
                     <Eye aria-hidden="true" />
                   </Button>

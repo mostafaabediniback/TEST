@@ -1,5 +1,3 @@
-import { useState } from "react";
-import DropdownDoneButton from "@/components/DropdownDoneButton";
 import { Columns3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,10 +16,9 @@ export default function VoyagesColumnsMenu({
   toggleColumn,
 }) {
   const { t, formatNumber, direction } = useLocale();
-  const [open, setOpen] = useState(false);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover>
       <PopoverTrigger render={<Button variant="outline" className="h-10" />}>
         <Columns3 aria-hidden="true" />
         {t("Columns")} ({formatNumber(displayedColumns.length)}/
@@ -36,7 +33,7 @@ export default function VoyagesColumnsMenu({
         <PopoverDescription>
           {t("Choose fields shown in the table.")}
         </PopoverDescription>
-        <div className="min-h-0 overflow-y-auto overscroll-contain space-y-1">
+        <div className="space-y-1">
           {columns.map((column) => (
             <label
               key={column.key}
@@ -54,7 +51,6 @@ export default function VoyagesColumnsMenu({
             </label>
           ))}
         </div>
-        <DropdownDoneButton onClick={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   );

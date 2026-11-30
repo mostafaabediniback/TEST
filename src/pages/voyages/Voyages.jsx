@@ -1,8 +1,5 @@
 import { usePageState, usePageScroll } from "@/hooks/usePageReturn";
-import {
-  useLocation,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Navigation } from "lucide-react";
 
 import { getShipDetailsNavigation } from "@/lib/shipNavigation";
@@ -19,6 +16,7 @@ import VoyagesPagination from "./components/VoyagesPagination";
 export default function Voyages() {
   const { t, direction } = useLocale();
   const scrollRef = usePageScroll("table");
+  const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -26,11 +24,12 @@ export default function Voyages() {
 
   const filterKeys = [
     "id",
-    "ship_id",
+    "vessel_imo",
+    "vessel_id",
     "departure_port_id",
     "arrival_port_id",
-    "ship_type",
-    "ship_subtype",
+    "vessel_type",
+    "vessel_subtype",
     "departure_time_from",
     "departure_time_to",
     "arrival_time_from",
@@ -45,8 +44,8 @@ export default function Voyages() {
   );
 
   // The vessel subtype dropdown uses an array.
-  if (urlFilters.ship_subtype) {
-    urlFilters.ship_subtype = urlFilters.ship_subtype
+  if (urlFilters.vessel_subtype) {
+    urlFilters.vessel_subtype = urlFilters.vessel_subtype
       .split(",")
       .filter(Boolean);
   }
@@ -58,25 +57,35 @@ export default function Voyages() {
   };
 
   const [filters, setFilters] = usePageState("filters", savedFilters);
-  const [appliedFilters, setAppliedFilters] = usePageState("appliedFilters", savedFilters);
-
-  const [departureRange, setDepartureRange] = usePageState("departureRange", () =>
-    savedDateRange(savedFilters, "departure"),
+  const [appliedFilters, setAppliedFilters] = usePageState(
+    "appliedFilters",
+    savedFilters,
   );
-  const [appliedDepartureRange, setAppliedDepartureRange] = usePageState("appliedDepartureRange", () =>
-    savedDateRange(savedFilters, "departure"),
+
+  const [departureRange, setDepartureRange] = usePageState(
+    "departureRange",
+    () => savedDateRange(savedFilters, "departure"),
+  );
+  const [appliedDepartureRange, setAppliedDepartureRange] = usePageState(
+    "appliedDepartureRange",
+    () => savedDateRange(savedFilters, "departure"),
   );
 
   const [arrivalRange, setArrivalRange] = usePageState("arrivalRange", () =>
     savedDateRange(savedFilters, "arrival"),
   );
-  const [appliedArrivalRange, setAppliedArrivalRange] = usePageState("appliedArrivalRange", () =>
-    savedDateRange(savedFilters, "arrival"),
+  const [appliedArrivalRange, setAppliedArrivalRange] = usePageState(
+    "appliedArrivalRange",
+    () => savedDateRange(savedFilters, "arrival"),
   );
 
   const [page, setPage] = usePageState("page", savedTable?.page ?? 1);
-  const [pageSize, setPageSize] = usePageState("pageSize", savedTable?.pageSize ?? 20);
-  const [visibleColumns, setVisibleColumns] = usePageState("visibleColumns", 
+  const [pageSize, setPageSize] = usePageState(
+    "pageSize",
+    savedTable?.pageSize ?? 20,
+  );
+  const [visibleColumns, setVisibleColumns] = usePageState(
+    "visibleColumns",
     savedTable?.visibleColumns ?? columns.map((column) => column.key),
   );
 
@@ -84,14 +93,15 @@ export default function Voyages() {
     page,
     page_size: pageSize,
     id: toOptionalNumber(appliedFilters.id),
-    ship_id: toOptionalNumber(appliedFilters.ship_id),
+    vessel_id: toOptionalNumber(appliedFilters.vessel_id),
+    vessel_imo: toOptionalNumber(appliedFilters.vessel_imo),
     departure_port_id: toOptionalNumber(appliedFilters.departure_port_id),
     arrival_port_id: toOptionalNumber(appliedFilters.arrival_port_id),
 
     // Vessel type filters
-    ship_type: appliedFilters.ship_type || undefined,
-    ship_subtype: appliedFilters.ship_subtype?.length
-      ? appliedFilters.ship_subtype
+    vessel_type: appliedFilters.vessel_type || undefined,
+    vessel_subtype: appliedFilters.vessel_subtype?.length
+      ? appliedFilters.vessel_subtype
       : undefined,
 
     departure_time_from: toUnixSeconds(appliedDepartureRange.from),
@@ -118,7 +128,7 @@ export default function Voyages() {
     const params = new URLSearchParams();
 
     Object.entries(filters).forEach(([key, value]) => {
-      if (key === "ship_subtype") {
+      if (key === "vessel_subtype") {
         if (value?.length) {
           params.set(key, value.join(","));
         }
@@ -163,13 +173,11 @@ export default function Voyages() {
 
   function toggleColumn(key, checked) {
     setVisibleColumns((current) =>
-      checked
-        ? [...current, key]
-        : current.filter((column) => column !== key),
+      checked ? [...current, key] : current.filter((column) => column !== key),
     );
   }
 
-  function getDetailsNavigation(voyage) {
+  function showDetails(voyage) {
     const tableState = {
       filters: {
         ...filters,
@@ -185,11 +193,12 @@ export default function Voyages() {
 
     const returnTo = location.pathname + location.search;
 
-    return getShipDetailsNavigation(
+    const target = getShipDetailsNavigation(
       { id: voyage.ship_id },
       { source: "table", returnTo, tableState },
     );
 
+    navigate(target.to, { state: target.state });
   }
 
   return (
@@ -239,7 +248,7 @@ export default function Voyages() {
           isPending={isPending}
           isError={isError}
           error={error}
-          getDetailsNavigation={getDetailsNavigation}
+          showDetails={showDetails}
         />
 
         <VoyagesPagination

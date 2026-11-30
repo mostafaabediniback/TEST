@@ -139,55 +139,6 @@
   }
 }
 
-.app-page-content {
-  container: app-content / inline-size;
-  scrollbar-gutter: stable;
-}
-
-.app-page-content > *,
-.app-page-content [data-slot="card"] {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-/* Density follows the content area, including space taken by the sidebar. */
-@container app-content (max-width: 1100px) {
-  .app-page-content table {
-    min-inline-size: 100%;
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
-
-  .app-page-content table :is(th, td) {
-    padding-inline: 0.5rem;
-  }
-
-  .app-page-content table th {
-    height: 2rem;
-    padding-block: 0.5rem;
-    font-size: 0.6875rem;
-  }
-
-  .app-page-content table tbody td:not([colspan]) {
-    padding-block: 0.375rem;
-  }
-
-  .app-page-content table [data-slot="button"] {
-    min-inline-size: 1.75rem;
-    height: 1.75rem;
-  }
-}
-
-@container app-content (max-width: 640px) {
-  .app-page-content table {
-    font-size: 0.6875rem;
-  }
-
-  .app-page-content table :is(th, td) {
-    padding-inline: 0.375rem;
-  }
-}
-
 /* Ship popups share the map's translucent control surface. */
 .ship-map-popup {
   z-index: 1000;
@@ -358,13 +309,13 @@
 }
 
 .fleet-date-range {
-  width: var(--fleet-filter-width);
-  min-width: 0;
+  width: 0;
+  min-width: var(--fleet-filter-width);
   max-width: 100%;
 }
 
 .fleet-date-range--selected {
-  width: var(--fleet-filter-width);
+  width: max-content;
 }
 
 .fleet-filter-grid label {

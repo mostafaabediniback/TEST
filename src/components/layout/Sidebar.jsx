@@ -74,7 +74,7 @@ export function Sidebar() {
             <SidebarMenuButton
               size="lg"
               className="tooba-brand"
-              render={<Link to="/dashboard/3/5/3" />}
+              render={<Link to="/" />}
               onClick={closeMobile}
               tooltip="Tooba"
             >

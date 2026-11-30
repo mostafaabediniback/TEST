@@ -1,8 +1,8 @@
 export const columns = [
-  { key: "ship_name", label: "Ship Name" },
-  { key: "ship_details", label: "Ship Type / Subtype" },
+  { key: "vessel_name", label: "Vessel Name" },
+  { key: "vessel_details", label: "Vessel Type / Subtype" },
   // { key: "id", label: "Voyage ID" },
-  { key: "ship_imo", labelKey: "IMO" },
+  { key: "vessel_imo", labelKey: "IMO" },
   { key: "departure_port_name", labelKey: "Departure Port" },
   // { key: "departure_port_id", labelKey: "departurePortId" },
   { key: "departure_time", labelKey: "Departure Time" },
@@ -15,9 +15,9 @@ export const columns = [
 
 export const emptyFilters = {
   id: "",
-  ship_id: "",
+  vessel_id: "",
   departure_port_id: "",
   arrival_port_id: "",
-  ship_type: "",
-  ship_subtype: [],
+vessel_type: "",
+  vessel_subtype: [],
 };

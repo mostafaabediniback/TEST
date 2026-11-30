@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import { format, parseISO } from "date-fns";
 import { Anchor, Building2, MapPin, Route, Ship } from "lucide-react";
@@ -49,6 +49,24 @@ function toUnixSeconds(date) {
   return date ? Math.floor(date.getTime() / 1000) : undefined;
 }
 
+function readFiltersFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const urlInterval = params.get("interval");
+  const fromValue = params.get("from");
+  const toValue = params.get("to");
+
+  const from = fromValue ? new Date(fromValue) : undefined;
+  const to = toValue ? new Date(toValue) : undefined;
+
+  return {
+    interval: intervals.includes(urlInterval) ? urlInterval : "day",
+    dateRange: {
+      from: from && !Number.isNaN(from.getTime()) ? from : undefined,
+      to: to && !Number.isNaN(to.getTime()) ? to : undefined,
+    },
+  };
+}
+
 function ChartCard({ title, subtitle, actions, children }) {
   return (
     <article className="rounded-xl border bg-card text-card-foreground shadow-sm">
@@ -68,12 +86,36 @@ export default function Home() {
   const { locale } = useLocale();
   const chartFontFamily = locale === "en" ? "Roboto" : "Sahel";
 
-  const [interval, setInterval] = useState("day");
-  const [dateRange, setDateRange] = useState({
-    from: undefined,
-    to: undefined,
-  });
+  const [initialFilters] = useState(readFiltersFromUrl);
+  const [interval, setInterval] = useState(initialFilters.interval);
+  const [dateRange, setDateRange] = useState(initialFilters.dateRange);
   const [chartType, setChartType] = useState("line");
+
+  // Keep the URL in sync with the selected filters.
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (interval !== "day") params.set("interval", interval);
+    if (dateRange.from) params.set("from", dateRange.from.toISOString());
+    if (dateRange.to) params.set("to", dateRange.to.toISOString());
+
+    const query = params.toString();
+    const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+
+    window.history.replaceState(null, "", url);
+  }, [interval, dateRange]);
+
+  // Restore filters when navigating with the browser back/forward buttons.
+  useEffect(() => {
+    function handlePopState() {
+      const filters = readFiltersFromUrl();
+      setInterval(filters.interval);
+      setDateRange(filters.dateRange);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   const validRange =
     !dateRange.from || !dateRange.to || dateRange.from <= dateRange.to;
@@ -107,8 +149,6 @@ export default function Home() {
     isLoading: isSummaryLoading,
     isError: isSummaryError,
   } = useRecordSummary(summaryParams, { enabled: validRange });
-
-  const summaryTable = summary?.table ?? {};
 
   const latestRecord = records.length ? records[records.length - 1] : null;
 
@@ -175,7 +215,6 @@ export default function Home() {
         </p>
       </header>
 
-
       <section className="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -205,7 +244,7 @@ export default function Home() {
             </select>
           </label>
 
-          <div className="grid min-w-0 content-start gap-2 text-sm font-medium">
+          <div className="grid content-start gap-2 text-sm font-medium">
             <span>Date and time range</span>
             <DateRangeFilter
               label="Date and time range"
@@ -226,34 +265,35 @@ export default function Home() {
         </p>
       )}
 
-<section
-  aria-label="Record totals"
-  className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
->
-  {metrics.map(({ key, label, icon: Icon, color }) => {
-    const counts = summary?.table?.[key];
-
-    return (
-      <article
-        className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
-        key={key}
+      <section
+        aria-label="Record totals"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
       >
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <span className={`rounded-lg p-2 ${color}`}>
-            <Icon aria-hidden="true" className="h-4 w-4" />
-          </span>
-        </div>
+        {metrics.map(({ key, label, icon: Icon, color }) => {
+          const counts = summary?.table?.[key];
 
-        <p className="mt-3 text-2xl font-semibold tabular-nums">
-          {counts?.total?.toLocaleString() ?? "—"}
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">Total</p>
-      </article>
-    );
-  })}
-</section>
+          return (
+            <article
+              className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
+              key={key}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-muted-foreground">
+                  {label}
+                </p>
+                <span className={`rounded-lg p-2 ${color}`}>
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                </span>
+              </div>
 
+              <p className="mt-3 text-2xl font-semibold tabular-nums">
+                {counts?.total?.toLocaleString() ?? "—"}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Total</p>
+            </article>
+          );
+        })}
+      </section>
 
       <ChartCard
         title="Record counts"

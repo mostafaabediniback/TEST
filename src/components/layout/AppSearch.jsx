@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Anchor, MapPin, Search, Ship } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,6 @@ import { getMapSelectionNavigation } from "@/lib/map/mapSelection";
 import { getSearchMapFocus } from "@/lib/map/mapFocus";
 import { getPortCoordinates } from "@/lib/map/portMarkers";
 import { cn } from "@/lib/utils";
-import { isPlainLinkClick } from "@/lib/navigation";
 import { VesselFlag } from "../VesselFlag";
 
 const RECENT_SEARCHES_KEY = "recent-searches";
@@ -147,34 +146,6 @@ function getSelectionMapPath(type, id, coordinates) {
     type,
     id,
     coordinates,
-  );
-}
-
-// Keep command-palette keyboard selection while exposing a real browser link.
-// Stop click bubbling so cmdk does not also navigate the current tab on Ctrl-click.
-function SearchResultLink({ to, onNavigate, children, className, ...props }) {
-  const linkRef = React.useRef(null);
-  return (
-    <CommandItem
-      {...props}
-      className={cn(className, "p-0 [&>svg]:hidden")}
-      onSelect={() => linkRef.current?.click()}
-    >
-      <Link
-        ref={linkRef}
-        to={to}
-        className="flex min-w-0 flex-1 items-center gap-3 px-2.5 py-2"
-        onClick={(event) => {
-          event.stopPropagation();
-          if (isPlainLinkClick(event)) {
-            event.preventDefault();
-            onNavigate();
-          }
-        }}
-      >
-        {children}
-      </Link>
-    </CommandItem>
   );
 }
 
@@ -446,10 +417,9 @@ const shipSearch = useShips(
                     key={`${item.type}-${item.title}-${item.detailPath ?? item.path}`}
                     className="flex items-center gap-1"
                   >
-                    <SearchResultLink
+                    <CommandItem
                       value={`recent-${item.title}-${item.type}`}
-                      to={item.detailPath ?? item.path}
-                      onNavigate={() =>
+                      onSelect={() =>
                         selectResult(
                           item.detailPath ?? item.path,
                           item.title,
@@ -471,21 +441,15 @@ const shipSearch = useShips(
                         />
                       )}
                       <span className="truncate">{item.title}</span>
-                    </SearchResultLink>
+                    </CommandItem>
 
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
                       aria-label={`Show ${item.title} on map`}
                       title="Show on map"
-                      nativeButton={false}
-                      render={<Link to={item.mapPath ?? item.path} />}
-                      onClick={(event) => {
-                        if (isPlainLinkClick(event)) {
-                          event.preventDefault();
-                          selectRecentOnMap(item);
-                        }
-                      }}
+                      onClick={() => selectRecentOnMap(item)}
                     >
                       <MapPin className="size-4" aria-hidden="true" />
                     </Button>
@@ -514,10 +478,9 @@ const shipSearch = useShips(
                     key={`ship-${ship.id}`}
                     className="flex items-center gap-1"
                   >
-                    <SearchResultLink
+                    <CommandItem
                       value={`ship-${ship.id}`}
-                      to={`/ships/${encodeURIComponent(ship.id)}`}
-                      onNavigate={() => selectShipDetails(ship)}
+                      onSelect={() => selectShipDetails(ship)}
                       className="min-w-0 flex-1 gap-3 py-2"
                     >
                       <Ship
@@ -545,26 +508,15 @@ const shipSearch = useShips(
                           )}
                         </span>
                       </span>
-                    </SearchResultLink>
+                    </CommandItem>
 
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
                       aria-label={`Show ${ship.name ?? "ship"} on map`}
                       title="Show on map"
-                      nativeButton={false}
-                      disabled={!getSelectionMapPath("ship", ship.id, getShipCoordinates(ship))}
-                      render={
-                        getSelectionMapPath("ship", ship.id, getShipCoordinates(ship))
-                          ? <Link to={getSelectionMapPath("ship", ship.id, getShipCoordinates(ship))} />
-                          : <span />
-                      }
-                      onClick={(event) => {
-                        if (isPlainLinkClick(event)) {
-                          event.preventDefault();
-                          selectShip(ship);
-                        }
-                      }}
+                      onClick={() => selectShip(ship)}
                     >
                       <MapPin className="size-4" aria-hidden="true" />
                     </Button>
@@ -583,10 +535,9 @@ const shipSearch = useShips(
                       key={`port-${portId}`}
                       className="flex items-center gap-1"
                     >
-                      <SearchResultLink
+                      <CommandItem
                         value={`port-${portId}`}
-                        to={`/ports/${encodeURIComponent(portId)}`}
-                        onNavigate={() => selectPortDetails(port)}
+                        onSelect={() => selectPortDetails(port)}
                         className="min-w-0 flex-1 gap-3 py-2"
                       >
                         <Anchor
@@ -607,26 +558,15 @@ const shipSearch = useShips(
                                 : "Port"}
                           </span>
                         </span>
-                      </SearchResultLink>
+                      </CommandItem>
 
                       <Button
+                        type="button"
                         variant="ghost"
                         size="icon"
                         aria-label={`Show ${port.name ?? "port"} on map`}
                         title="Show on map"
-                        nativeButton={false}
-                        disabled={!getSelectionMapPath("port", portId, getPortCoordinates(port))}
-                        render={
-                          getSelectionMapPath("port", portId, getPortCoordinates(port))
-                            ? <Link to={getSelectionMapPath("port", portId, getPortCoordinates(port))} />
-                            : <span />
-                        }
-                        onClick={(event) => {
-                          if (isPlainLinkClick(event)) {
-                            event.preventDefault();
-                            selectPort(port);
-                          }
-                        }}
+                        onClick={() => selectPort(port)}
                       >
                         <MapPin className="size-4" aria-hidden="true" />
                       </Button>

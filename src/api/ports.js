@@ -59,82 +59,79 @@ export async function getPortInPort(
   {
     page = 1,
     page_size = 20,
-    vessel_name = "",
-    vessel_imo = "",
+    vessel_name,
+    vessel_imo,
+    vessel_flag,
     vessel_subtype = [],
     vessel_status = ["Moored", "At Anchor"],
     arrival_time_from,
     arrival_time_to,
   } = {},
 ) {
+  const params = {
+    page,
+    page_size,
+    vessel_subtype,
+    vessel_status,
+    arrival_time_from,
+    arrival_time_to,
+  };
+
+  if (vessel_name) params.vessel_name = vessel_name;
+  if (vessel_imo) params.vessel_imo = vessel_imo;
+  if (vessel_flag) params.vessel_flag = vessel_flag;
+
   const response = await axiosClient.get(`/mersad/port/${id}/in_port`, {
-    params: {
-      page,
-      page_size,
-      vessel_name,
-      vessel_imo,
-      vessel_subtype,
-      vessel_status,
-      arrival_time_from,
-      arrival_time_to,
-    },
-    paramsSerializer: (params) => {
-      const query = new URLSearchParams();
-
-      for (const [key, value] of Object.entries(params)) {
-        if (value == null || value === "") continue;
-
-        if (Array.isArray(value)) {
-          value.forEach((item) => query.append(key, item));
-        } else {
-          query.append(key, value);
-        }
-      }
-
-      return query.toString();
-    },
+    params,
+    // keep your existing paramsSerializer
   });
 
   return response.data;
 }
-
-
 export async function getPortVoyages(id, options = {}) {
   const {
     page = 1,
     page_size = 20,
-    port_type = "arrival",
-    arrival_type = "expected",
+    port_type = "all",
+    arrival_type = "all",
     arrival_time_from,
     arrival_time_to,
     departure_time_from,
     departure_time_to,
     vessel_name,
+
     vessel_type,
     vessel_subtype,
     vessel_flag,
+    vessel_imo,
+    vessel_status,
     sort_by = "id",
     sort_order = "asc",
   } = options;
 
   const params = new URLSearchParams();
 
-  Object.entries({
+  const values = {
     page,
     page_size,
     port_type,
     arrival_type,
     vessel_name,
+    vessel_subtype,
+    vessel_flag,
+    vessel_imo,
     arrival_time_from: toUnixSeconds(arrival_time_from),
     arrival_time_to: toUnixSeconds(arrival_time_to),
     departure_time_from: toUnixSeconds(departure_time_from),
     departure_time_to: toUnixSeconds(departure_time_to),
-    vessel_subtype,
-    vessel_flag,
     sort_by,
     sort_order,
-  }).forEach(([key, value]) => {
-    if (value != null && value !== "") params.append(key, value);
+  };
+
+  Object.entries(values).forEach(([key, value]) => {
+    if (value != null && value !== "") {
+      params.append(key, String(value));
+    }
   });
 
   const vesselTypes = Array.isArray(vessel_type)
@@ -144,7 +141,17 @@ export async function getPortVoyages(id, options = {}) {
       : [];
 
   vesselTypes.forEach((type) => {
-    if (type) params.append("vessel_type", type);
+    if (type) params.append("vessel_type", String(type));
+  });
+
+  const vesselStatuses = Array.isArray(vessel_status)
+    ? vessel_status
+    : vessel_status
+      ? [vessel_status]
+      : [];
+
+  vesselStatuses.forEach((status) => {
+    if (status) params.append("vessel_status", String(status));
   });
 
   const response = await axiosClient.get(`/mersad/port/${id}/voyages`, {
@@ -153,7 +160,6 @@ export async function getPortVoyages(id, options = {}) {
 
   return response.data;
 }
-
 
 export async function searchPortsByName(name, page = 1, pageSize = 100, id) {
   const response = await axiosClient.get("/mersad/ports/name", {
@@ -168,14 +174,26 @@ export async function searchPortsByName(name, page = 1, pageSize = 100, id) {
   return response.data;
 }
 
-
-
 export async function getPortCompanies(portId, radiusMeters = 12000) {
-  const response = await axiosClient.get(
-    `/mersad/port/${portId}/companies`,
-    { params: { radius_meters: radiusMeters } }
-  );
+  const response = await axiosClient.get(`/mersad/port/${portId}/companies`, {
+    params: { radius_meters: radiusMeters },
+  });
 
   return response.data;
 }
 
+
+
+export async function getPortShipsTimeline(id, params = {}) {
+  const response = await axiosClient.get(
+    `/mersad/port/${id}/ship/timeline4`,
+    {
+      params,
+      paramsSerializer: {
+        indexes: null,
+      },
+    },
+  );
+
+  return response.data;
+}
