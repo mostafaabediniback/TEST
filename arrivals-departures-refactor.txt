@@ -1,0 +1,1 @@
+Refactor the Arrivals and Departures tab in Port Details. Remove client-side sorting, `flatMap()`, and manual row generation. Preserve the API response order and display exactly one row per returned record. Determine the movement type and timestamp based on the current port ID. Update the table components accordingly without changing the existing UI, filters, or pagination.
