@@ -127,20 +127,18 @@ function getSelectionMapPath(type, id, coordinates) {
     : null;
 }
 
-function ShowMoreButton({ loading, onClick }) {
+function ShowMoreButton({ label, loading, onClick }) {
   return (
-    <div className="px-3 py-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="w-full"
-        disabled={loading}
-        onClick={onClick}
-      >
-        {loading ? "Loading..." : "Show more"}
-      </Button>
-    </div>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="min-w-0 flex-1"
+      disabled={loading}
+      onClick={onClick}
+    >
+      {loading ? "Loading..." : label}
+    </Button>
   );
 }
 
@@ -376,8 +374,12 @@ export default function AppSearch({ className }) {
         </kbd>
       </Button>
 
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command shouldFilter={false}>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        className="top-1/2! -translate-y-1/2! max-h-[calc(100dvh-2rem)] sm:max-w-lg"
+      >
+        <Command shouldFilter={false} className="min-h-0 max-h-[calc(100dvh-2rem)]">
           <CommandInput
             placeholder="Search ports or vessels by name or IMO..."
             value={query}
@@ -405,7 +407,7 @@ export default function AppSearch({ className }) {
             </div>
           )}
 
-          <CommandList className="min-h-24 max-h-[min(60vh,480px)] overscroll-contain">
+          <CommandList className="min-h-0 max-h-[min(50dvh,420px)] flex-1 overscroll-contain">
             {!hasInput && recentSearches.length > 0 && (
               <CommandGroup heading="Recent searches">
                 {recentSearches.map((item) => (
@@ -516,12 +518,6 @@ export default function AppSearch({ className }) {
                   );
                 })}
 
-                {portSearch.hasMore && (
-                  <ShowMoreButton
-                    loading={portSearch.loadingMore}
-                    onClick={portSearch.showMore}
-                  />
-                )}
               </CommandGroup>
             )}
             {hasQuery && showPorts && portSearch.loading && ships.length > 0 && (
@@ -584,12 +580,6 @@ export default function AppSearch({ className }) {
                   </div>
                 ))}
 
-                {shipSearch.hasMore && (
-                  <ShowMoreButton
-                    loading={shipSearch.loadingMore}
-                    onClick={shipSearch.showMore}
-                  />
-                )}
               </CommandGroup>
             )}
 
@@ -603,6 +593,28 @@ export default function AppSearch({ className }) {
               </div>
             )}
           </CommandList>
+
+          {hasQuery && (
+            (showPorts && portSearch.hasMore) ||
+            (showShips && shipSearch.hasMore)
+          ) && (
+            <div className="flex shrink-0 gap-2 border-t px-3 py-2">
+              {showPorts && portSearch.hasMore && (
+                <ShowMoreButton
+                  label="Show more ports"
+                  loading={portSearch.loadingMore}
+                  onClick={portSearch.showMore}
+                />
+              )}
+              {showShips && shipSearch.hasMore && (
+                <ShowMoreButton
+                  label="Show more ships"
+                  loading={shipSearch.loadingMore}
+                  onClick={shipSearch.showMore}
+                />
+              )}
+            </div>
+          )}
         </Command>
       </CommandDialog>
     </>
