@@ -254,6 +254,8 @@ export function ArrivalsDeparturesTab({ port, portId }) {
       vessel: voyage.ship?.name ?? "Unknown vessel",
       shipId: voyage.ship?.id,
       imo: voyage.ship?.imo,
+      vessel_type: voyage.ship?.vessel_type,
+      vessel_subtype: voyage.ship?.vessel_subtype,
       flag: voyage.ship?.flag,
       status: voyage.navigational_status ?? "—",
       type: isArrival ? "Arrival" : "Departure",

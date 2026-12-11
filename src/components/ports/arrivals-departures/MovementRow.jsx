@@ -22,9 +22,22 @@ export default function MovementRow({ movement }) {
             movement.vessel
           )}
         </div>
-        <div className="text-xs text-slate-500">
-          IMO {movement.imo ?? "—"}
-        </div>
+      </TableCell>
+
+      <TableCell className="text-slate-600">
+        {movement.imo ?? "—"}
+      </TableCell>
+
+      <TableCell className="text-slate-600">
+        {[movement.vessel_type, movement.vessel_subtype].filter(Boolean).join(" · ") || "—"}
+      </TableCell>
+
+      <TableCell className="text-slate-600">
+        <VesselFlag country={movement.flag} />
+      </TableCell>
+
+      <TableCell className="text-slate-600">
+        {movement.status}
       </TableCell>
 
       <TableCell>
@@ -34,19 +47,16 @@ export default function MovementRow({ movement }) {
       </TableCell>
 
       <TableCell className="text-slate-600">
-        <TimestampWithRelative value={movement.arrival_time} unit="seconds" />
+        {movement.route}
       </TableCell>
+
       <TableCell className="text-slate-600">
         <TimestampWithRelative value={movement.departure_time} unit="seconds" />
       </TableCell>
 
-      <TableCell className="text-slate-600">{movement.route}</TableCell>
-
       <TableCell className="text-slate-600">
-        <VesselFlag country={movement.flag} />
+        <TimestampWithRelative value={movement.arrival_time} unit="seconds" />
       </TableCell>
-
-      <TableCell className="text-slate-600">{movement.status}</TableCell>
     </TableRow>
   );
 }

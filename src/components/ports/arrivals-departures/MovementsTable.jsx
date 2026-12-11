@@ -2,7 +2,17 @@ import { Card } from "@/components/ui/card";
 import DataTable from "@/components/shared/DataTable";
 import MovementRow from "./MovementRow";
 
-const columns = ["Vessel","Movement","Arrival Time","Departure Time","Departure → Arrival Port","Flag","Status"].map((label) => ({ key: label, label }));
+const columns = [
+  "Vessel Name",
+  "IMO",
+  "Vessel Type",
+  "Flag",
+  "Navigational Status",
+  "Movement",
+  "Departure → Arrival Port",
+  "Departure Time",
+  "Arrival Time",
+].map((label) => ({ key: label, label }));
 
 export default function MovementsTable({ movements, isPending, isError, error }) {
   return (
