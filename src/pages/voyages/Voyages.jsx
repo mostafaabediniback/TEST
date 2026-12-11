@@ -1,5 +1,6 @@
 import { usePageState, usePageScroll } from "@/hooks/usePageReturn";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTableFilters } from "@/hooks/useTableFilters";
 import { Navigation } from "lucide-react";
 
 import { getShipDetailsNavigation } from "@/lib/shipNavigation";
@@ -18,7 +19,7 @@ export default function Voyages() {
   const scrollRef = usePageScroll("table");
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { searchParams, writeFilters } = useTableFilters();
 
   const savedTable = location.state?.tableState;
 
@@ -128,22 +129,8 @@ export default function Voyages() {
   function handleSearch(event) {
     event.preventDefault();
 
-    const params = new URLSearchParams();
-
     const nextFilters = { ...filters, search: (filters.search ?? "").trim() };
     setFilters(nextFilters);
-    Object.entries(nextFilters).forEach(([key, value]) => {
-      if (key === "vessel_subtype") {
-        if (value?.length) {
-          params.set(key, value.join(","));
-        }
-        return;
-      }
-
-      if (value !== "" && value != null) {
-        params.set(key, String(value));
-      }
-    });
 
     const dateFilters = {
       departure_time_from: toUnixSeconds(departureRange.from),
@@ -152,13 +139,11 @@ export default function Voyages() {
       arrival_time_to: toUnixSeconds(arrivalRange.to),
     };
 
-    Object.entries(dateFilters).forEach(([key, value]) => {
-      if (value != null) {
-        params.set(key, String(value));
-      }
-    });
-
-    setSearchParams(params);
+    writeFilters({
+      ...nextFilters,
+      ...dateFilters,
+      vessel_subtype: Array.isArray(nextFilters.vessel_subtype) ? nextFilters.vessel_subtype.join(",") : nextFilters.vessel_subtype,
+    }, filterKeys, {}, { replace: false });
     setPage(1);
     setAppliedFilters(nextFilters);
     setAppliedDepartureRange({ ...departureRange });
@@ -173,7 +158,7 @@ export default function Voyages() {
     setArrivalRange({});
     setAppliedArrivalRange({});
     setPage(1);
-    setSearchParams({});
+    writeFilters({}, filterKeys, {}, { replace: false });
   }
 
   function toggleColumn(key, checked) {

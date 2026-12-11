@@ -141,7 +141,7 @@ export default function ShipDetails() {
       />
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto max-w-[1600px] p-4 md:p-6">
+        <div className="mx-auto max-w-7xl p-4 sm:p-6">
           {activeTab === "Overview" ? (
             <VesselOverview
               key={id}

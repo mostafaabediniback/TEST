@@ -1,6 +1,9 @@
+import TableFilters from "@/components/shared/TableFilters";
+import DataTable from "@/components/shared/DataTable";
+import { TableHead, TableRow, TableCell } from "@/components/ui/table";
+import { Card } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useVoyagePositionsTimeline } from "@/hooks/useVoyagePositionsTimeline";
 import { formatTimestamp } from "@/lib/dateTime";
@@ -56,44 +59,47 @@ export default function VoyageTimelineTable({ voyage }) {
 
   return (
     <div className="space-y-3">
-      <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); applySearch(search); }}>
+<TableFilters onSearch={() => applySearch(search)} onReset={() => applySearch("")} gridClassName="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Input className="max-w-xs" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search" />
-        <Button type="submit">Search</Button>
-        <Button type="button" variant="outline" onClick={() => applySearch("")}>Reset filters</Button>
-      </form>
-      {isError ? <p role="alert" className="text-sm text-destructive">Could not load timeline data.</p> : isPending ? <p className="text-sm text-slate-500">Loading timeline...</p> : !timelineData?.length ? <p className="text-sm text-slate-500">No timeline data available.</p> : (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-slate-50 text-xs text-slate-500">
-          <tr>
-            <th className="px-3 py-2 font-medium">Status</th>
-            <th className="px-3 py-2 font-medium">From</th>
-            <th className="px-3 py-2 font-medium">To</th>
-            <th className="px-3 py-2 font-medium">Time passed</th>
-          </tr>
-        </thead>
-
-        <tbody className="divide-y">
-          {timelineData.map((item, index) => (
-            <tr key={`${item.from_time}-${item.to_time}-${index}`}>
-              <td className="px-3 py-2 font-medium text-slate-800">
-                {item.status || "Unknown"}
-              </td>
-              <td className="px-3 py-2 text-slate-600">
+    </TableFilters>
+      <Card className="py-0">
+        <DataTable
+          rows={timelineData ?? []}
+          headers={<>
+            <TableHead className="font-medium">Status</TableHead>
+            <TableHead className="font-medium">From</TableHead>
+            <TableHead className="font-medium">To</TableHead>
+            <TableHead className="font-medium">Time passed</TableHead>
+          </>}
+          columnCount={4}
+          isPending={isPending}
+          isError={isError}
+          
+          loadingText={"Loading timeline..."}
+          errorText="Could not load timeline data."
+          emptyText={"No timeline data available."}
+          
+        >
+          
+          {(timelineData ?? []).map((item, index) => (
+            <TableRow key={`${item.from_time}-${item.to_time}-${index}`}>
+              <TableCell className="font-medium text-slate-800">
+                {item.status ||"Unknown"}
+              </TableCell>
+              <TableCell className="text-slate-600">
                 {formatTimelineTime(item.from_time)}
-              </td>
-              <td className="px-3 py-2 text-slate-600">
+              </TableCell>
+              <TableCell className="text-slate-600">
                 {formatTimelineTime(item.to_time)}
-              </td>
-              <td className="px-3 py-2 text-slate-600">
+              </TableCell>
+              <TableCell className="text-slate-600">
                 {formatDuration(item.from_time, item.to_time)}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
-      )}
+        
+        </DataTable>
+      </Card>
     </div>
   );
 }

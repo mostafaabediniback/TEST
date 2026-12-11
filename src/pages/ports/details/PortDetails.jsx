@@ -64,7 +64,7 @@ export default function PortDetails() {
   if (isPending) {
     return (
       <main className="min-h-full bg-slate-50 p-6">
-        <div className="mx-auto max-w-[1600px] animate-pulse space-y-5">
+        <div className="mx-auto max-w-7xl animate-pulse space-y-5">
           <div className="h-16 rounded-lg bg-white" />
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="h-96 rounded-lg bg-white" />
@@ -102,7 +102,7 @@ export default function PortDetails() {
       />
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto max-w-[1600px] p-4 md:p-6">
+        <div className="mx-auto max-w-7xl p-4 sm:p-6">
           {activeTab === "Overview" ? (
             <PortOverview
               key={id}

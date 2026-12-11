@@ -1,5 +1,5 @@
 import { usePageState, usePageScroll } from "@/hooks/usePageReturn";
-import { useSearchParams } from "react-router-dom";
+import { readTableFilters, useTableFilters } from "@/hooks/useTableFilters";
 import { Anchor } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
@@ -17,18 +17,13 @@ import {
 } from "./portsConstants";
 
 function readFilters(params) {
-  return Object.fromEntries(
-    Object.entries(emptyFilters).map(([key, defaultValue]) => [
-      key,
-      params.get(key) ?? defaultValue,
-    ]),
-  );
+  return readTableFilters(params, emptyFilters);
 }
 
 export default function Ports() {
   const { t, direction } = useLocale();
   const scrollRef = usePageScroll("table");
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { searchParams, writeFilters } = useTableFilters();
 
   const [filters, setFilters] = usePageState("filters", () => readFilters(searchParams));
   const [appliedFilters, setAppliedFilters] = usePageState("appliedFilters", () =>
@@ -87,18 +82,7 @@ export default function Ports() {
     setFilters(nextFilters);
     setAppliedFilters(nextFilters);
 
-    const nextParams = new URLSearchParams(searchParams);
-
-    // Remove old filter values while keeping unrelated query parameters.
-    Object.keys(emptyFilters).forEach((key) => nextParams.delete(key));
-
-    Object.entries(nextFilters).forEach(([key, value]) => {
-      if (value !== "" && value != null) {
-        nextParams.set(key, value);
-      }
-    });
-
-    setSearchParams(nextParams);
+    writeFilters(nextFilters, Object.keys(emptyFilters), {}, { replace: false });
   }
 
   function handleReset() {
@@ -106,9 +90,7 @@ export default function Ports() {
     setAppliedFilters({ ...emptyFilters });
     setPage(1);
 
-    const nextParams = new URLSearchParams(searchParams);
-    Object.keys(emptyFilters).forEach((key) => nextParams.delete(key));
-    setSearchParams(nextParams);
+    writeFilters(emptyFilters, Object.keys(emptyFilters), {}, { replace: false });
   }
 
   function toggleColumn(key, checked) {

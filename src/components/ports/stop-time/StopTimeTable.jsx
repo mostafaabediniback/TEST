@@ -1,3 +1,5 @@
+import { TableHead, TableRow, TableCell } from "@/components/ui/table";
+import DataTable from "@/components/shared/DataTable";
 import { Link } from "react-router-dom";
 
 import { Card } from "@/components/ui/card";
@@ -28,100 +30,81 @@ export default function StopTimeTable({
   return (
 <>
     <Card className="overflow-hidden !p-0">
-      {isError && (
-        <p role="alert" className="p-4 text-sm text-destructive">
-          {error?.message ?? "Could not load stop-time data."}
-        </p>
-      )}
-
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[1000px] text-left text-sm">
-          <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3 font-medium">Vessel</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Departure Time</th>
-              <th className="px-4 py-3 font-medium">Arrival Time</th>
-              <th className="px-4 py-3 font-medium">Duration</th>
-              <th className="px-4 py-3 font-medium">Departure Port</th>
-              <th className="px-4 py-3 font-medium">Arrival Port</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {isPending ? (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                  Loading…
-                </td>
-              </tr>
-            ) : (
-              items.map((item, index) => (
-                <tr key={`${item.ship_id}-${item.from_time}-${index}`}>
-                  <td className="px-4 py-3">
+<DataTable
+          rows={items}
+          headers={<>
+              <TableHead className="font-medium">Vessel</TableHead>
+              <TableHead className="font-medium">Status</TableHead>
+              <TableHead className="font-medium">Departure Time</TableHead>
+              <TableHead className="font-medium">Arrival Time</TableHead>
+              <TableHead className="font-medium">Duration</TableHead>
+              <TableHead className="font-medium">Departure Port</TableHead>
+              <TableHead className="font-medium">Arrival Port</TableHead>
+            </>}
+          columnCount={7}
+          isPending={isPending}
+          isError={isError}
+          error={error}
+          loadingText={"Loading…"}
+          errorText={"Could not load stop-time data."}
+          emptyText={"No stop-time records found."}
+          className="min-w-[1000px]"
+        >
+          {items.map((item, index) => (
+                <TableRow key={`${item.ship_id}-${item.from_time}-${index}`}>
+                  <TableCell>
                     <Link
                       to={`/ships/${encodeURIComponent(item.ship_id)}`}
                       className="font-medium text-emerald-800 underline-offset-4 hover:underline"
                     >
-                      {item.ship_name ?? "—"}
+                      {item.ship_name ??"—"}
                     </Link>
-                  </td>
+                  </TableCell>
 
-                  <td className="px-4 py-3 text-slate-700">
-                    {item.status ?? "—"}
-                  </td>
+                  <TableCell className="text-slate-700">
+                    {item.status ??"—"}
+                  </TableCell>
 
-                  <td className="px-4 py-3 text-slate-700">
+                  <TableCell className="text-slate-700">
                     {formatDateTime(item.from_time, item.from_time_h)}
-                  </td>
+                  </TableCell>
 
-                  <td className="px-4 py-3 text-slate-700">
+                  <TableCell className="text-slate-700">
                     {formatDateTime(item.to_time, item.to_time_h)}
-                  </td>
+                  </TableCell>
 
-                  <td className="px-4 py-3 text-slate-700">
-                    {item.duration_seconds_h ?? "—"}
-                  </td>
+                  <TableCell className="text-slate-700">
+                    {item.duration_seconds_h ??"—"}
+                  </TableCell>
 
-                  <td className="px-4 py-3 text-slate-700">
+                  <TableCell className="text-slate-700">
                     {item.departure_port_id != null ? (
                       <Link
                         to={`/ports/${encodeURIComponent(item.departure_port_id)}`}
                         className="font-medium text-emerald-800 underline-offset-4 hover:underline"
                       >
-                        {item.departure_port_name ?? "—"}
+                        {item.departure_port_name ??"—"}
                       </Link>
                     ) : (
-                      item.departure_port_name ?? "—"
+                      item.departure_port_name ??"—"
                     )}
-                  </td>
+                  </TableCell>
 
-                  <td className="px-4 py-3 text-slate-700">
+                  <TableCell className="text-slate-700">
                     {item.arrival_port_id != null ? (
                       <Link
                         to={`/ports/${encodeURIComponent(item.arrival_port_id)}`}
                         className="font-medium text-emerald-800 underline-offset-4 hover:underline"
                       >
-                        {item.arrival_port_name ?? "—"}
+                        {item.arrival_port_name ??"—"}
                       </Link>
                     ) : (
-                      item.arrival_port_name ?? "—"
+                      item.arrival_port_name ??"—"
                     )}
-                  </td>
-                </tr>
-              ))
-            )}
-
-            {!isPending && !isError && items.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                  No stop-time records found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+        </DataTable>
 
     </Card>
       <div className="">

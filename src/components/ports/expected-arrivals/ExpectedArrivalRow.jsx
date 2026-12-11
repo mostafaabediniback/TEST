@@ -1,3 +1,4 @@
+import { TableRow, TableCell } from "@/components/ui/table";
 import { Link } from "react-router-dom";
 
 import { formatTimestamp } from "@/lib/dateTime";
@@ -7,48 +8,48 @@ export default function ExpectedArrivalRow({ voyage }) {
   const ship = voyage.ship;
 
   return (
-    <tr className="hover:bg-slate-50">
-      <td className="px-4 py-3">
+    <TableRow>
+      <TableCell>
         <div className="font-medium text-slate-900">
           {ship?.id != null ? (
             <Link
               to={`/ships/${encodeURIComponent(ship.id)}`}
               className="text-emerald-800 underline-offset-4 hover:underline"
-            >
+>
               {ship.name ?? "Unknown vessel"}
             </Link>
           ) : (
             ship?.name ?? "Unknown vessel"
           )}
         </div>
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">{ship?.imo ?? "—"}</td>
+      <TableCell className="text-slate-600">{ship?.imo ?? "—"}</TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         {[ship?.vessel_type, ship?.vessel_subtype].filter(Boolean).join(" · ") ||
           "—"}
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         <VesselFlag country={ship?.flag} />
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         {formatTimestamp(voyage.arrival_time)}
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         {voyage.departure_port_name ?? "—"}
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         {ship?.navigational_status ?? "—"}
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         {ship?.speed == null ? "—" : `${ship.speed} kn`}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

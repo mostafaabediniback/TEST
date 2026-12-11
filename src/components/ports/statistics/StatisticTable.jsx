@@ -1,3 +1,5 @@
+import { TableHead, TableRow, TableCell } from "@/components/ui/table";
+import DataTable from "@/components/shared/DataTable";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -35,40 +37,32 @@ export default function StatisticTable({
         <h4 className="font-semibold text-slate-900">{config.title}</h4>
       </div>
 
-      {isError && (
-        <p role="alert" className="p-4 text-sm text-destructive">
-          {error?.message ?? "Could not load statistics."}
-        </p>
-      )}
-
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[250px] text-left text-sm">
-          <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3 font-medium">
-                {config.field.replaceAll("_", " ")}
-              </th>
-              <th className="px-4 py-3 text-right font-medium">Value</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {isPending ? (
-              <tr>
-                <td colSpan={2} className="px-4 py-8 text-center text-slate-500">
-                  Loading…
-                </td>
-              </tr>
-            ) : (
-              items.map((item, index) => {
-                const label = item[config.field] ?? "Unknown";
+<DataTable
+          rows={items}
+          headers={<>
+              <TableHead className="font-medium">
+                {config.field.replaceAll("_","")}
+              </TableHead>
+              <TableHead className="text-right font-medium">Value</TableHead>
+            </>}
+          columnCount={2}
+          isPending={isPending}
+          isError={isError}
+          error={error}
+          loadingText={"Loading…"}
+          errorText={"Could not load statistics."}
+          emptyText={"No statistics found."}
+          className="min-w-[250px]"
+        >
+          {items.map((item, index) => {
+                const label = item[config.field] ??"Unknown";
                 const relatedPortId = config.portQueryParam
                   ? item[config.portQueryParam]
                   : (item.id ?? item.port_id);
 
                 return (
-                  <tr key={`${relatedPortId ?? label}-${index}`}>
-                    <td className="px-4 py-3 text-slate-700">
+                  <TableRow key={`${relatedPortId ?? label}-${index}`}>
+                    <TableCell className="text-slate-700">
                       {config.portQueryParam && relatedPortId != null ? (
                         <Link
                           to={`/ports/${encodeURIComponent(relatedPortId)}`}
@@ -81,9 +75,9 @@ export default function StatisticTable({
                       ) : (
                         label
                       )}
-                    </td>
+                    </TableCell>
 
-                    <td className="px-4 py-3 text-right font-medium text-slate-900">
+                    <TableCell className="text-right font-medium text-slate-900">
                       {config.portQueryParam && relatedPortId != null ? (
                         <Link
                           to={`/voyage?${config.portQueryParam}=${encodeURIComponent(relatedPortId)}&${config.currentPortQueryParam}=${encodeURIComponent(portId)}`}
@@ -94,22 +88,11 @@ export default function StatisticTable({
                       ) : (
                         item.value ?? 0
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
-              })
-            )}
-
-            {!isPending && !isError && items.length === 0 && (
-              <tr>
-                <td colSpan={2} className="px-4 py-8 text-center text-slate-500">
-                  No statistics found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+              })}
+        </DataTable>
 
       <div className="border-t p-3">
         <PortsPagination

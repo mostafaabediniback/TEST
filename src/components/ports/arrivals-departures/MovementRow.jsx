@@ -1,3 +1,4 @@
+import { TableRow, TableCell } from "@/components/ui/table";
 import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
@@ -5,16 +6,16 @@ import { VesselFlag } from "@/components/VesselFlag";
 import TimestampWithRelative from "@/components/TimestampWithRelative";
 
 export default function MovementRow({ movement }) {
-  console.log(movement)
+
   return (
-    <tr className="hover:bg-slate-50">
-      <td className="px-4 py-3">
+    <TableRow>
+      <TableCell>
         <div className="font-medium text-slate-900">
           {movement.shipId != null ? (
             <Link
               to={`/ships/${encodeURIComponent(movement.shipId)}`}
               className="text-emerald-800 underline-offset-4 hover:underline"
-            >
+>
               {movement.vessel}
             </Link>
           ) : (
@@ -24,28 +25,28 @@ export default function MovementRow({ movement }) {
         <div className="text-xs text-slate-500">
           IMO {movement.imo ?? "—"}
         </div>
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3">
+      <TableCell>
         <Badge variant={movement.type === "Arrival" ? "default" : "outline"}>
           {movement.type}
         </Badge>
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         <TimestampWithRelative value={movement.arrival_time} unit="seconds" />
-      </td>
-      <td className="px-4 py-3 text-slate-600">
+      </TableCell>
+      <TableCell className="text-slate-600">
         <TimestampWithRelative value={movement.departure_time} unit="seconds" />
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">{movement.route}</td>
+      <TableCell className="text-slate-600">{movement.route}</TableCell>
 
-      <td className="px-4 py-3 text-slate-600">
+      <TableCell className="text-slate-600">
         <VesselFlag country={movement.flag} />
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-3 text-slate-600">{movement.status}</td>
-    </tr>
+      <TableCell className="text-slate-600">{movement.status}</TableCell>
+    </TableRow>
   );
 }

@@ -1,15 +1,8 @@
+import DataTable from "@/components/shared/DataTable";
 import { Eye, Filter } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useLocale } from "@/context/LocaleContext";
 import { VesselFlag } from "@/components/VesselFlag";
 
@@ -41,134 +34,77 @@ export default function ShipsTable({
   onImoStatusChange,
   onViewDetails,
 }) {
-  const { t, direction } = useLocale();
-  const messageColumnCount = columns.length + 1;
-  const imoStatus = imoStatusOptions[filters?.imo_status]
-    ? filters.imo_status
-    : "any";
+  const { t } = useLocale();
+  const imoStatus = imoStatusOptions[filters?.imo_status] ? filters.imo_status : "any";
   const currentImoOption = imoStatusOptions[imoStatus];
 
+  function renderCell(ship, key) {
+    if (key === "flag") return ship.flag ? <VesselFlag country={ship.flag} /> : "—";
+
+    if (key === "vessel_type_subtype") {
+      return ship.vessel_type || ship.vessel_subtype
+        ? `${ship.vessel_type || "—"} / ${ship.vessel_subtype || "—"}`
+        : "—";
+    }
+
+    if (ship[key] == null || ship[key] === "") {
+      return <span className="text-muted-foreground">—</span>;
+    }
+
+    return key === "imo" ? <Badge variant="outline">{ship[key]}</Badge> : ship[key];
+  }
+
+  const tableColumns = [
+    ...columns.map((column) => ({
+      ...column,
+      className: column.key === "name" ? "font-medium" : undefined,
+      render: (ship) => renderCell(ship, column.key),
+      ...(column.key === "imo" && {
+        headerClassName: "align-top",
+        header: (
+          <div className="flex min-w-32 items-center gap-2">
+            <Button
+              type="button"
+              variant={imoStatus === "any" ? "ghost" : "secondary"}
+              size="icon-sm"
+              title={`${currentImoOption.label}. Click to show ${currentImoOption.nextLabel}.`}
+              aria-label={`IMO filter: ${currentImoOption.label}. Click to show ${currentImoOption.nextLabel}.`}
+              onClick={() => onImoStatusChange(currentImoOption.next)}
+            >
+              <Filter aria-hidden="true" className={imoStatus === "has_imo" ? "text-primary" : imoStatus === "no_imo" ? "text-destructive" : "text-muted-foreground"} />
+            </Button>
+            <span>{t(column.labelKey)}</span>
+          </div>
+        ),
+      }),
+    })),
+    {
+      key: "details",
+      labelKey: "viewDetails",
+      render: (ship) => (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          disabled={ship.id == null}
+          aria-label={`${t("viewDetails")}: ${ship.name ?? ship.id}`}
+          onClick={(event) => onViewDetails(ship, event)}
+        >
+          <Eye aria-hidden="true" />
+        </Button>
+      ),
+    },
+  ];
+
   return (
-    <Table>
-      <TableHeader dir={direction} className="bg-muted/50">
-        <TableRow>
-          {columns.map(({ key, labelKey, label }) => (
-            <TableHead
-              key={key}
-              className={key === "imo" ? "align-top" : undefined}
-            >
-              {key === "imo" ? (
-                <div className="flex min-w-32 items-center gap-2">
-                  <Button
-                    type="button"
-                    variant={imoStatus === "any" ? "ghost" : "secondary"}
-                    size="icon-sm"
-                    title={`${currentImoOption.label}. Click to show ${currentImoOption.nextLabel}.`}
-                    aria-label={`IMO filter: ${currentImoOption.label}. Click to show ${currentImoOption.nextLabel}.`}
-                    onClick={() => onImoStatusChange(currentImoOption.next)}
-                  >
-                    <Filter
-                      aria-hidden="true"
-                      className={
-                        imoStatus === "has_imo"
-                          ? "text-primary"
-                          : imoStatus === "no_imo"
-                            ? "text-destructive"
-                            : "text-muted-foreground"
-                      }
-                    />
-                  </Button>
-
-                  <span>{t(labelKey)}</span>
-                </div>
-              ) : labelKey ? (
-                t(labelKey)
-              ) : (
-                label
-              )}
-            </TableHead>
-          ))}
-
-          <TableHead>{t("viewDetails")}</TableHead>
-        </TableRow>
-      </TableHeader>
-
-      <TableBody>
-        {isPending ? (
-          <TableRow>
-            <TableCell
-              colSpan={messageColumnCount}
-              className="p-6 text-sm text-muted-foreground"
-            >
-              {t("loadingShips")}
-            </TableCell>
-          </TableRow>
-        ) : isError ? (
-          <TableRow>
-            <TableCell
-              colSpan={messageColumnCount}
-              className="p-6 text-sm text-destructive"
-            >
-              {error?.message ?? t("loadShipsError")}
-            </TableCell>
-          </TableRow>
-        ) : rows.length === 0 ? (
-          <TableRow>
-            <TableCell
-              colSpan={messageColumnCount}
-              className="p-6 text-center text-sm text-muted-foreground"
-            >
-              {t("noShipsFound")}
-            </TableCell>
-          </TableRow>
-        ) : (
-          rows.map((ship) => (
-            <TableRow key={ship.id}>
-              {columns.map(({ key }) => (
-                <TableCell
-                  key={key}
-                  className={key === "name" ? "font-medium" : undefined}
-                >
-                  {key === "flag" ? (
-                    ship.flag ? (
-                      <VesselFlag country={ship.flag} />
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )
-                  ) : key === "vessel_type_subtype" ? (
-                    ship.vessel_type || ship.vessel_subtype ? (
-                      <>
-                        {ship.vessel_type || "—"} /{" "}
-                        {ship.vessel_subtype || "—"}
-                      </>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )
-                  ) : ship[key] == null || ship[key] === "" ? (
-                    <span className="text-muted-foreground">—</span>
-                  ) : key === "imo" ? (
-                    <Badge variant="outline">{ship[key]}</Badge>
-                  ) : (
-                    ship[key]
-                  )}
-                </TableCell>
-              ))}
-
-              <TableCell>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={ship.id == null}
-                  aria-label={`${t("viewDetails")}: ${ship.name ?? ship.id}`}
-                  onClick={(event) => onViewDetails(ship,event)}
-                >
-                  <Eye aria-hidden="true" />
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))
-        )}
-      </TableBody>
-    </Table>
+    <DataTable
+      rows={rows}
+      columns={tableColumns}
+      isPending={isPending}
+      isError={isError}
+      error={error}
+      loadingText={t("loadingShips")}
+      errorText={t("loadShipsError")}
+      emptyText={t("noShipsFound")}
+    />
   );
 }

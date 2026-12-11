@@ -1,4 +1,4 @@
-import { toUnixSeconds } from "@/lib/dateTime";
+import { prepareQueryParams, recordDateKeys } from "@/lib/prepareQueryParams";
 // api/ships.js
 
 import axiosClient from "./axiosClient";
@@ -60,90 +60,11 @@ export async function getPortById(id) {
   return response.data;
 }
 
-export async function getShips({
-  page = 10,
-  page_size = 20,
-  search,
-  name,
-  flag,
-  vessel_class,
-  vessel_maker,
-  vessel_type,
-  gallery_url,
-  id,
-  imo,
-  imo_like,
-  yob,
-  dwt,
-  yob_from,
-  yob_to,
-  loa_min,
-  loa_max,
-  width_min,
-  width_max,
-  draft_min,
-  draft_max,
-  dwt_min,
-  dwt_max,
-  create_time_from,
-  create_time_to,
-  update_time_from,
-  update_time_to,
-  sort_by = "id",
-  sort_order = "desc",
-} = {}) {
-  const params = new URLSearchParams();
-
-  const filters = {
-    page,
-    page_size,
-    search,
-    name,
-    flag,
-    vessel_class,
-    vessel_maker,
-    gallery_url,
-    id,
-    imo,
-    imo_like,
-    yob,
-    dwt,
-    yob_from,
-    yob_to,
-    loa_min,
-    loa_max,
-    width_min,
-    width_max,
-    draft_min,
-    draft_max,
-    dwt_min,
-    dwt_max,
-    create_time_from: toUnixSeconds(create_time_from),
-    create_time_to: toUnixSeconds(create_time_to),
-    update_time_from: toUnixSeconds(update_time_from),
-    update_time_to: toUnixSeconds(update_time_to),
-    sort_by,
-    sort_order,
-  };
-
-  for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined && value !== null && value !== "") {
-      params.append(key, String(value));
-    }
-  }
-
-  const types = Array.isArray(vessel_type)
-    ? vessel_type
-    : vessel_type == null
-      ? []
-      : [vessel_type];
-
-  for (const type of types) {
-    if (type) params.append("vessel_type", type);
-  }
-
-  const response = await axiosClient.get("/mersad/ships", { params });
-  return response.data;
+export async function getShips({ page = 10, page_size = 20, sort_by = "id", sort_order = "desc", ...filters } = {}) {
+  const { data } = await axiosClient.get("/mersad/ships", {
+    params: prepareQueryParams({ page, page_size, sort_by, sort_order, ...filters }, recordDateKeys),
+  });
+  return data;
 }
 
 export async function getShipSummary(id) {

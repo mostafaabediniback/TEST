@@ -1,5 +1,6 @@
 import { usePageState, usePageScroll } from "@/hooks/usePageReturn";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { readTableFilters, useTableFilters } from "@/hooks/useTableFilters";
 import { getShipDetailsNavigation } from "@/lib/shipNavigation";
 import { getVesselTypeFilter } from "@/lib/vesselTypes";
 import { Ship } from "lucide-react";
@@ -21,32 +22,13 @@ function imoToApiValue(status) {
 }
 
 function filtersFromSearchParams(searchParams, fallback = {}) {
-  const result = {
+  const result = readTableFilters(searchParams, {
     ...emptyFilters,
     ...fallback,
     imo_status: fallback.imo_status ?? "any",
     vessel_type: fallback.vessel_type ?? [],
-  };
-
-  for (const key of Object.keys(emptyFilters)) {
-    const paramKey = key === "imo" ? "imo_like" : key;
-    const values = searchParams.getAll(paramKey);
-
-    if (key === "vessel_type") {
-      if (values.length > 0) result[key] = values;
-    } else if (values.length > 0) {
-      result[key] = values[0];
-    }
-  }
-
+  }, { imo: "imo_like" });
   result.search = searchParams.get("search") ?? "";
-
-  const imoStatus = searchParams.get("imo_status");
-  if (imoStatus !== null) result.imo_status = imoStatus;
-
-  const vesselTypes = searchParams.getAll("vessel_type");
-  if (vesselTypes.length > 0) result.vessel_type = vesselTypes;
-
   return result;
 }
 
@@ -55,7 +37,7 @@ export default function Ships() {
   const scrollRef = usePageScroll("table");
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { searchParams, writeFilters } = useTableFilters();
 
   const savedTable = location.state?.tableState;
   const savedFilters = savedTable?.filters;
@@ -78,40 +60,7 @@ export default function Ships() {
   );
 
   function writeFiltersToUrl(nextFilters) {
-    setSearchParams(
-      (currentParams) => {
-        const nextParams = new URLSearchParams(currentParams);
-        const filterKeys = new Set([
-          ...Object.keys(emptyFilters),
-          "imo_like",
-          "imo_status",
-          "vessel_type",
-        ]);
-
-        for (const key of filterKeys) {
-          nextParams.delete(key);
-        }
-
-        for (const [key, value] of Object.entries(nextFilters)) {
-          if (!filterKeys.has(key)) continue;
-
-          const paramKey = key === "imo" ? "imo_like" : key;
-
-          if (Array.isArray(value)) {
-            value.forEach((item) => {
-              if (item !== "" && item != null) {
-                nextParams.append(paramKey, String(item));
-              }
-            });
-          } else if (value !== "" && value != null && value !== "any") {
-            nextParams.set(paramKey, String(value));
-          }
-        }
-
-        return nextParams;
-      },
-      { replace: true },
-    );
+    writeFilters(nextFilters, [...Object.keys(emptyFilters), "imo_status"], { imo: "imo_like" });
   }
 
   const { data, isPending, isError, error } = useShips({

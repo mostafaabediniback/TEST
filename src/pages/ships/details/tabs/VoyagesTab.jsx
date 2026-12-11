@@ -1,16 +1,12 @@
+import { Input } from "@/components/ui/input";
+import TableFilters from "@/components/shared/TableFilters";
+import DataTable from "@/components/shared/DataTable";
 import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Ship } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell, TableHead, TableRow } from "@/components/ui/table";
 import PortsPagination from "@/components/ports/PortsPagination";
 import DateRangeFilter from "@/components/DateRangeFilter";
 import PortNameDropdown from "@/components/PortNameDropdown";
@@ -204,20 +200,19 @@ export default function VoyagesTab({ voyage }) {
         </p>
       </div>
 
-      <Card className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-        <form onSubmit={applyFilters}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<TableFilters onSearch={applyFilters} onReset={resetFilters} gridClassName="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
             <label className="flex flex-col gap-1.5 text-sm">
               <span className="font-medium text-slate-700">Search</span>
-              <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Search" aria-label="Search" className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+              <Input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Search" aria-label="Search" className="w-full" />
             </label>
             <label className="flex flex-col gap-1.5 text-sm">
               <span className="font-medium text-slate-700">Voyage ID</span>
-              <input
+              <Input
                 type="number"
                 value={filters.id}
                 onChange={(event) => updateFilter("id", event.target.value)}
-                className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                className="w-full"
               />
             </label>
 
@@ -264,94 +259,63 @@ export default function VoyagesTab({ voyage }) {
                 }
               />
             </label>
-          </div>
+    </TableFilters>
 
-          <div className="mt-4 flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 p-4 pt-4 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="h-9 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Reset filters
-            </button>
-            <button
-              type="submit"
-              className="h-9 rounded-md bg-emerald-900 px-4 text-sm font-medium text-white hover:bg-emerald-800"
-            >
-              Search
-            </button>
-          </div>
-        </form>
-      </Card>
-
-      <Card className="overflow-hidden rounded-xl border border-slate-200 bg-white py-0">
-        {isPending ? (
-          <p className="p-6 text-sm text-muted-foreground">
-            Loading voyages…
-          </p>
-        ) : isError ? (
-          <p role="alert" className="p-6 text-sm text-destructive">
-            {error?.message ?? "Could not load voyages."}
-          </p>
-        ) : rows.length > 0 ? (
-          <div className="overflow-x-auto">
-            <Table className="min-w-[760px]">
-              <TableHeader className="bg-slate-50">
-                <TableRow>
-                  <TableHead className="text-xs font-medium uppercase text-slate-500">
+      <Card className="py-0">
+        <DataTable
+          rows={rows}
+          headers={<>
+                  <TableHead>
                     Voyage ID
                   </TableHead>
-                  <TableHead className="text-xs font-medium uppercase text-slate-500">
+                  <TableHead>
                     Departure port
                   </TableHead>
-                  <TableHead className="text-xs font-medium uppercase text-slate-500">
+                  <TableHead>
                     Departure time
                   </TableHead>
-                  <TableHead className="text-xs font-medium uppercase text-slate-500">
+                  <TableHead>
                     Arrival port
                   </TableHead>
-                  <TableHead className="text-xs font-medium uppercase text-slate-500">
+                  <TableHead>
                     Arrival time
                   </TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
+                </>}
+          columnCount={5}
+          isPending={isPending}
+          isError={isError}
+          error={error}
+          loadingText={"Loading voyages…"}
+          errorText={"Could not load voyages."}
+          emptyText={"No voyages found"}
+          className="min-w-[760px]"
+        >
+          
                 {rows.map((row) => (
-                  <TableRow key={row.id} className="hover:bg-slate-50">
-                    <TableCell className="px-4 py-3 font-medium text-slate-900">
+                  <TableRow key={row.id}>
+                    <TableCell className="font-medium text-slate-900">
                       {row.id}
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-slate-600">
-                      {row.departure_port_name ?? "—"}
+                    <TableCell className="text-slate-600">
+                      {row.departure_port_name ??"—"}
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-slate-600">
+                    <TableCell className="text-slate-600">
                       {row.departure_time
                         ? formatTimestamp(row.departure_time)
-                        : "—"}
+                        :"—"}
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-slate-600">
-                      {row.arrival_port_name ?? "—"}
+                    <TableCell className="text-slate-600">
+                      {row.arrival_port_name ??"—"}
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-slate-600">
+                    <TableCell className="text-slate-600">
                       {row.arrival_time
                         ? formatTimestamp(row.arrival_time)
-                        : "—"}
+                        :"—"}
                     </TableCell>
                   </TableRow>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
-        ) : (
-          <div className="px-4 py-14 text-center">
-            <Ship className="mx-auto size-8 text-slate-300" />
-            <p className="mt-3 font-medium text-slate-700">No voyages found</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Try changing your filters, or check back later.
-            </p>
-          </div>
-        )}
+              
+        </DataTable>
       </Card>
 
       <PortsPagination

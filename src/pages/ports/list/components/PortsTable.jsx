@@ -1,3 +1,4 @@
+import DataTable from "@/components/shared/DataTable";
 import { Eye, Tags } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -7,14 +8,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useLocale } from "@/context/LocaleContext";
 import { VesselFlag } from "@/components/VesselFlag";
 
@@ -25,30 +18,8 @@ export default function PortsTable({
   isError,
   error,
 }) {
-  const { t, formatNumber, direction } = useLocale();
+  const { t, formatNumber } = useLocale();
   const navigate = useNavigate();
-
-  if (isPending) {
-    return (
-      <p className="p-6 text-sm text-muted-foreground">{t("loadingPorts")}</p>
-    );
-  }
-
-  if (isError) {
-    return (
-      <p className="p-6 text-sm text-destructive">
-        {error?.message ?? t("loadPortsError")}
-      </p>
-    );
-  }
-
-  if (!rows.length) {
-    return (
-      <p className="p-6 text-center text-sm text-muted-foreground">
-        {t("noPortsFound")}
-      </p>
-    );
-  }
 
   function renderCell(port, key) {
     const value = port[key];
@@ -121,60 +92,50 @@ export default function PortsTable({
     return value;
   }
 
+  const tableColumns = [
+    ...columns.map((column) => ({
+      ...column,
+      headerClassName: column.key === "name" ? "min-w-56" : undefined,
+      className: column.key === "name" ? "min-w-56" : undefined,
+      render: (port) => renderCell(port, column.key),
+    })),
+    {
+      key: "details",
+      label: "Details",
+      headerClassName: "w-16 text-end",
+      className: "text-end",
+      render: (port) => (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`View details for ${port.name}`}
+          title="View port details"
+          onClick={(event) => {
+            const to = `/ports/${port.id}`;
+            if (event.ctrlKey || event.metaKey) {
+              window.open(to, "_blank", "noopener,noreferrer");
+              return;
+            }
+            navigate(to);
+          }}
+        >
+          <Eye className="size-4" aria-hidden="true" />
+        </Button>
+      ),
+    },
+  ];
+
   return (
-    <div className="w-full overflow-x-auto">
-      <Table>
-        <TableHeader dir={direction} className="bg-muted/50">
-          <TableRow>
-            {columns.map(({ key, labelKey }) => (
-              <TableHead
-                key={key}
-                className={key === "name" ? "min-w-56" : undefined}
-              >
-                {t(labelKey)}
-              </TableHead>
-            ))}
-            <TableHead className="w-16 text-end">Details</TableHead>
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-          {rows.map((port) => (
-            <TableRow key={port.id}>
-              {columns.map(({ key }) => (
-                <TableCell
-                  key={key}
-                  className={key === "name" ? "min-w-56" : undefined}
-                >
-                  {renderCell(port, key)}
-                </TableCell>
-              ))}
-
-              <TableCell className="text-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`View details for ${port.name}`}
-                  title="View port details"
-                  onClick={(event) => {
-                    const to = `/ports/${port.id}`;
-
-                    if (event.ctrlKey || event.metaKey) {
-                      window.open(to, "_blank", "noopener,noreferrer");
-                      return;
-                    }
-
-                    navigate(to);
-                  }}
-                >
-                  <Eye className="size-4" aria-hidden="true" />
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      rows={rows}
+      columns={tableColumns}
+      isPending={isPending}
+      isError={isError}
+      error={error}
+      loadingText={t("loadingPorts")}
+      errorText={t("loadPortsError")}
+      emptyText={t("noPortsFound")}
+    />
   );
 }
