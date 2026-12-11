@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/context/LocaleContext";
 import DateRangeFilter from "@/components/DateRangeFilter";
@@ -24,6 +25,12 @@ export default function VoyagesFilters({
     <Card className="p-4">
       <form onSubmit={handleSearch} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Input
+            value={filters.search ?? ""}
+            onChange={(event) => updateFilter("search", event.target.value)}
+            placeholder="Search"
+            aria-label="Search"
+          />
           {/* <FilterInput
             label="Voyage ID"
             value={filters.id}

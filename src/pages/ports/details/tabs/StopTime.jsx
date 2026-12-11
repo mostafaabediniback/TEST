@@ -11,6 +11,7 @@ const DEFAULT_PORT_ID = 22333;
 const DEFAULT_PAGE_SIZE = 20;
 
 const DEFAULT_FILTERS = {
+  search: "",
   portType: "all",
   arrivalType: "all",
   status: [],
@@ -52,6 +53,7 @@ function parseDate(value) {
 function readFilters(params) {
   return {
     ...DEFAULT_FILTERS,
+    search: params.get("search") ?? "",
     portType: params.get("port_type") ?? DEFAULT_FILTERS.portType,
     arrivalType: params.get("arrival_type") ?? DEFAULT_FILTERS.arrivalType,
     status: params.getAll("status"),
@@ -162,6 +164,8 @@ export default function StopTime({ portId = DEFAULT_PORT_ID }) {
     const departurePortId = optionalInteger(appliedFilters.departurePortId);
     const arrivalPortId = optionalInteger(appliedFilters.arrivalPortId);
 
+    if (appliedFilters.search.trim()) result.search = appliedFilters.search.trim();
+
     if (appliedFilters.vesselName.trim()) {
       result.vessel_name = appliedFilters.vesselName.trim();
     }
@@ -232,6 +236,7 @@ export default function StopTime({ portId = DEFAULT_PORT_ID }) {
         "vessel_type",
         "vessel_flag",
         "vessel_status",
+        "search",
         "vessel_name",
         "vessel_imo",
         "vessel_imo_like",
@@ -260,6 +265,7 @@ export default function StopTime({ portId = DEFAULT_PORT_ID }) {
       });
 
       const scalarParams = {
+        search: nextFilters.search.trim(),
         vessel_name: nextFilters.vesselName.trim(),
         vessel_imo: optionalInteger(nextFilters.vesselImo),
         vessel_imo_like: nextFilters.vesselImoLike.trim(),
@@ -296,6 +302,7 @@ export default function StopTime({ portId = DEFAULT_PORT_ID }) {
         "vessel_type",
         "vessel_flag",
         "vessel_status",
+        "search",
         "vessel_name",
         "vessel_imo",
         "vessel_imo_like",

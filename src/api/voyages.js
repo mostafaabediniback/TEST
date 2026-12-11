@@ -5,6 +5,7 @@ import axiosClient from "./axiosClient";
 export async function getVoyages({
   page = 1,
   page_size = 20,
+  search,
   id,
   vessel_imo,
   vessel_id,
@@ -28,6 +29,7 @@ export async function getVoyages({
   const filters = {
     page,
     page_size,
+    search: search?.trim(),
     id,
     vessel_imo,
     vessel_id,
@@ -74,9 +76,10 @@ export async function getVoyages({
 }
 
 
-export async function getVoyagePositionsTimeline(voyageId) {
+export async function getVoyagePositionsTimeline(voyageId, search) {
   const response = await axiosClient.get(
-    `/mersad/voyage/${voyageId}/positions/timeline`
+    `/mersad/voyage/${voyageId}/positions/timeline`,
+    { params: { search: search?.trim() || undefined } },
   );
 
   return response.data;

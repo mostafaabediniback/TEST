@@ -13,6 +13,7 @@ export const columns = [
 
 
 export const emptyFilters = {
+  search: "",
   name: "",
   imo: "",
   flag: "",

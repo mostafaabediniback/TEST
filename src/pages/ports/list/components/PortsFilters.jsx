@@ -15,6 +15,11 @@ export default function PortsFilters({
       <form onSubmit={onSearch} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <FilterInput
+            label="Search"
+            value={filters.search ?? ""}
+            onChange={(value) => onFilterChange("search", value)}
+          />
+          <FilterInput
             label="Port name"
             value={filters.name}
             onChange={(value) => onFilterChange("name", value)}

@@ -23,6 +23,7 @@ export default function Voyages() {
   const savedTable = location.state?.tableState;
 
   const filterKeys = [
+    "search",
     "id",
     "vessel_imo",
     "vessel_id",
@@ -54,6 +55,7 @@ export default function Voyages() {
     ...emptyFilters,
     ...(savedTable?.filters ?? {}),
     ...urlFilters,
+    search: searchParams.get("search") ?? "",
   };
 
   const [filters, setFilters] = usePageState("filters", savedFilters);
@@ -92,6 +94,7 @@ export default function Voyages() {
   const { data, isPending, isError, error } = useVoyages({
     page,
     page_size: pageSize,
+    search: appliedFilters.search?.trim() || undefined,
     id: toOptionalNumber(appliedFilters.id),
     vessel_id: toOptionalNumber(appliedFilters.vessel_id),
     vessel_imo: toOptionalNumber(appliedFilters.vessel_imo),
@@ -127,7 +130,9 @@ export default function Voyages() {
 
     const params = new URLSearchParams();
 
-    Object.entries(filters).forEach(([key, value]) => {
+    const nextFilters = { ...filters, search: (filters.search ?? "").trim() };
+    setFilters(nextFilters);
+    Object.entries(nextFilters).forEach(([key, value]) => {
       if (key === "vessel_subtype") {
         if (value?.length) {
           params.set(key, value.join(","));
@@ -155,7 +160,7 @@ export default function Voyages() {
 
     setSearchParams(params);
     setPage(1);
-    setAppliedFilters({ ...filters });
+    setAppliedFilters(nextFilters);
     setAppliedDepartureRange({ ...departureRange });
     setAppliedArrivalRange({ ...arrivalRange });
   }

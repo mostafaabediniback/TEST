@@ -8,6 +8,7 @@ import ExpectedArrivalsFilters from "@/components/ports/expected-arrivals/Expect
 import ExpectedArrivalsTable from "@/components/ports/expected-arrivals/ExpectedArrivalsTable";
 
 const EMPTY_FILTERS = {
+  search: "",
   departure_time_from: "",
   departure_time_to: "",
   vessel_type: [],
@@ -57,6 +58,7 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
 
   const initialFilters = {
     ...EMPTY_FILTERS,
+    search: searchParams.get("search") ?? "",
     departure_time_from: searchParams.get("departure_time_from") ?? "",
     departure_time_to: searchParams.get("departure_time_to") ?? "",
     vessel_type: searchParams.getAll("vessel_type"),
@@ -73,6 +75,7 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
     arrival_type: "expected",
     sort_by: "id",
     sort_order: "asc",
+    search: appliedFilters.search.trim() || undefined,
     vessel_name: appliedSearch.trim() || undefined,
     vessel_imo: appliedVesselImo.trim() || undefined,
     arrival_time_from: toUnixSeconds(appliedDateRange.from),
@@ -108,6 +111,7 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
     for (const key of [
       "page",
       "page_size",
+      "search",
       "vessel_name",
       "vessel_imo",
       "arrival_from",
@@ -120,6 +124,9 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
     ]) {
       params.delete(key);
     }
+
+    const generalSearch = nextFilters.search.trim();
+    if (generalSearch) params.set("search", generalSearch);
 
     const trimmedSearch = nextSearch.trim();
     if (trimmedSearch) params.set("vessel_name", trimmedSearch);
@@ -162,7 +169,8 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
 
   function handleSearch() {
     const nextDateRange = { ...dateRange };
-    const nextFilters = { ...filters };
+    const nextFilters = { ...filters, search: filters.search.trim() };
+    setFilters(nextFilters);
 
     setAppliedSearch(search);
     setAppliedVesselImo(vesselImo);

@@ -14,6 +14,7 @@ export const columns = [
 ];
 
 export const emptyFilters = {
+  search: "",
   id: "",
   vessel_id: "",
   departure_port_id: "",

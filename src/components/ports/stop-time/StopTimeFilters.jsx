@@ -53,6 +53,10 @@ export default function StopTimeFilters({
       <Card className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex min-w-48 flex-col gap-1.5 text-sm">
+            <span className="font-medium text-slate-700">Search</span>
+            <input value={filters.search ?? ""} onChange={(event) => onChange("search", event.target.value)} placeholder="Search" aria-label="Search" className={inputClassName} />
+          </label>
+          <label className="flex min-w-48 flex-col gap-1.5 text-sm">
             <label className="block min-w-0">
               <span className="mb-1.5 block text-sm font-medium text-slate-700">
                 Vessel name

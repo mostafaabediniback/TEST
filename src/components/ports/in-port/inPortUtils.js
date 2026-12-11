@@ -31,6 +31,7 @@ export function getInitialFilters(params) {
   const arrivalTo = parseDate(params.get("arrival_to"));
 
   return {
+    search: params.get("search")?.trim() || undefined,
     vessel_name: params.get("vessel_name") || undefined,
     vessel_flag: params.get("vessel_flag") || undefined,
     vessel_imo: params.get("vessel_imo") || undefined,

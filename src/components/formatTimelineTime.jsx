@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useVoyagePositionsTimeline } from "@/hooks/useVoyagePositionsTimeline";
 import { formatTimestamp } from "@/lib/dateTime";
 
@@ -32,13 +36,32 @@ function formatDuration(from, to) {
 }
 
 export default function VoyageTimelineTable({ voyage }) {
-  const { data: timelineData } = useVoyagePositionsTimeline(voyage?.id);
+  const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
+  const appliedSearch = params.get("search") ?? "";
+  const [search, setSearch] = useState(appliedSearch);
+  useEffect(() => setSearch(appliedSearch), [appliedSearch]);
+  const { data: timelineData, isPending, isError } = useVoyagePositionsTimeline(voyage?.id, appliedSearch.trim() || undefined);
 
-  if (!timelineData?.length) {
-    return <p className="text-sm text-slate-500">No timeline data available.</p>;
+  function applySearch(value) {
+    const trimmed = value.trim();
+    setSearch(trimmed);
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("search");
+      if (trimmed) next.set("search", trimmed);
+      return next;
+    }, { replace: true, state });
   }
 
   return (
+    <div className="space-y-3">
+      <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); applySearch(search); }}>
+        <Input className="max-w-xs" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search" />
+        <Button type="submit">Search</Button>
+        <Button type="button" variant="outline" onClick={() => applySearch("")}>Reset filters</Button>
+      </form>
+      {isError ? <p role="alert" className="text-sm text-destructive">Could not load timeline data.</p> : isPending ? <p className="text-sm text-slate-500">Loading timeline...</p> : !timelineData?.length ? <p className="text-sm text-slate-500">No timeline data available.</p> : (
     <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-50 text-xs text-slate-500">
@@ -69,6 +92,8 @@ export default function VoyageTimelineTable({ voyage }) {
           ))}
         </tbody>
       </table>
+    </div>
+      )}
     </div>
   );
 }

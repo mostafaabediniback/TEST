@@ -4,6 +4,7 @@ import axiosClient from "./axiosClient";
 export async function getPorts({
   page = 1,
   page_size = 20,
+  search,
   id,
   country_code,
   timezone,
@@ -26,6 +27,7 @@ export async function getPorts({
   const params = {
     page,
     page_size,
+    search: search?.trim() || undefined,
     id,
     country_code,
     timezone,
@@ -103,6 +105,7 @@ export async function getPortVoyages(id, options = {}) {
     arrival_time_to,
     departure_time_from,
     departure_time_to,
+    search,
     vessel_name,
 
     vessel_type,
@@ -121,6 +124,7 @@ export async function getPortVoyages(id, options = {}) {
     page_size,
     port_type,
     arrival_type,
+    search: search?.trim(),
     vessel_name,
     vessel_subtype,
     vessel_flag,

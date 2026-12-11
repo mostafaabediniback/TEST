@@ -19,6 +19,7 @@ import { formatTimestamp, toUnixSeconds } from "@/lib/dateTime";
 import { useShipVoyages } from "@/hooks/useShipVoyages";
 
 const FILTER_PARAMS = [
+  "search",
   "voyage_id",
   "departure_port_id",
   "arrival_port_id",
@@ -29,6 +30,7 @@ const FILTER_PARAMS = [
 ];
 
 const createEmptyFilters = () => ({
+  search: "",
   id: "",
   departure_port_id: "",
   arrival_port_id: "",
@@ -55,6 +57,7 @@ function dateFromUnix(value) {
 
 function getFiltersFromParams(params) {
   return {
+    search: params.get("search") ?? "",
     id: params.get("voyage_id") ?? "",
     departure_port_id: params.get("departure_port_id") ?? "",
     arrival_port_id: params.get("arrival_port_id") ?? "",
@@ -71,6 +74,7 @@ function getFiltersFromParams(params) {
 
 function getAppliedFilters(params) {
   const values = {
+    search: params.get("search")?.trim() || undefined,
     id: optionalNumber(params.get("voyage_id")),
     departure_port_id: optionalNumber(params.get("departure_port_id")),
     arrival_port_id: optionalNumber(params.get("arrival_port_id")),
@@ -125,6 +129,7 @@ export default function VoyagesTab({ voyage }) {
     event.preventDefault();
 
     const nextFilters = {
+      search: filters.search.trim() || undefined,
       voyage_id: optionalNumber(filters.id),
       departure_port_id: optionalNumber(filters.departure_port_id),
       arrival_port_id: optionalNumber(filters.arrival_port_id),
@@ -202,6 +207,10 @@ export default function VoyagesTab({ voyage }) {
       <Card className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <form onSubmit={applyFilters}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium text-slate-700">Search</span>
+              <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Search" aria-label="Search" className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+            </label>
             <label className="flex flex-col gap-1.5 text-sm">
               <span className="font-medium text-slate-700">Voyage ID</span>
               <input

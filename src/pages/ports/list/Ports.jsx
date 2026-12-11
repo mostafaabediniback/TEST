@@ -44,6 +44,7 @@ export default function Ports() {
     page,
     page_size: pageSize,
 
+    search: optionalValue(appliedFilters.search),
     id: optionalValue(appliedFilters.id),
     country_code: optionalValue(appliedFilters.country_code),
     timezone: optionalValue(appliedFilters.timezone),
@@ -82,14 +83,16 @@ export default function Ports() {
   function handleSearch(event) {
     event.preventDefault();
     setPage(1);
-    setAppliedFilters({ ...filters });
+    const nextFilters = { ...filters, search: filters.search.trim() };
+    setFilters(nextFilters);
+    setAppliedFilters(nextFilters);
 
     const nextParams = new URLSearchParams(searchParams);
 
     // Remove old filter values while keeping unrelated query parameters.
     Object.keys(emptyFilters).forEach((key) => nextParams.delete(key));
 
-    Object.entries(filters).forEach(([key, value]) => {
+    Object.entries(nextFilters).forEach(([key, value]) => {
       if (value !== "" && value != null) {
         nextParams.set(key, value);
       }

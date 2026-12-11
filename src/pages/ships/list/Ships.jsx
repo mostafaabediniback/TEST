@@ -39,6 +39,8 @@ function filtersFromSearchParams(searchParams, fallback = {}) {
     }
   }
 
+  result.search = searchParams.get("search") ?? "";
+
   const imoStatus = searchParams.get("imo_status");
   if (imoStatus !== null) result.imo_status = imoStatus;
 
@@ -166,8 +168,10 @@ export default function Ships() {
   function handleSearch(event) {
     event.preventDefault();
     setPage(1);
-    setAppliedFilters({ ...filters });
-    writeFiltersToUrl(filters);
+    const nextFilters = { ...filters, search: (filters.search ?? "").trim() };
+    setFilters(nextFilters);
+    setAppliedFilters(nextFilters);
+    writeFiltersToUrl(nextFilters);
   }
 
   function handleReset() {

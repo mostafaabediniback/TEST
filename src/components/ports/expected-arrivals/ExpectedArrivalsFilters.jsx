@@ -26,6 +26,18 @@ export default function ExpectedArrivalsFilters({
     <Card className="rounded-xl border border-slate-200 bg-white p-2 sm:p-5">
       <div className="flex flex-wrap items-start gap-4">
         <label className="flex w-full flex-col gap-1.5 text-sm sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]">
+          <span className="font-medium text-slate-700">Search</span>
+          <input
+            value={filters.search ?? ""}
+            onChange={(event) => updateFilter("search", event.target.value)}
+            onKeyDown={handleEnter}
+            placeholder="Search"
+            aria-label="Search"
+            className="h-8 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+          />
+        </label>
+
+        <label className="flex w-full flex-col gap-1.5 text-sm sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]">
           <span className="font-medium text-slate-700">Vessel name</span>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />

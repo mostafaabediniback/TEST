@@ -9,6 +9,7 @@ export const columns = [
 ];
 
 export const emptyFilters = {
+  search: "",
   id: "",
   country_code: "",
   timezone: "",

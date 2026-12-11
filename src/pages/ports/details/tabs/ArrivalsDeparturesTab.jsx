@@ -9,6 +9,7 @@ import { toUnixSeconds } from "@/lib/dateTime";
 
 const FILTER_PARAM_NAMES = [
   "search",
+  "vesselName",
   "vesselType",
   "vesselFlag",
   "vesselStatus",
@@ -55,6 +56,7 @@ function dateToUrl(value) {
 function readFiltersFromParams(params) {
   return {
     search: params.get("search") ?? "",
+    vesselName: params.get("vesselName") ?? "",
     vesselType: params.getAll("vesselType"),
     vesselFlag: params.get("vesselFlag") ?? "",
     vesselStatus: params.getAll("vesselStatus"),
@@ -81,6 +83,7 @@ export function ArrivalsDeparturesTab({ port, portId }) {
   const initialFilters = readFiltersFromParams(searchParams);
 
   const [search, setSearch] = useState(initialFilters.search);
+  const [vesselName, setVesselName] = useState(initialFilters.vesselName);
   const [vesselType, setVesselType] = useState(initialFilters.vesselType);
   const [vesselFlag, setVesselFlag] = useState(initialFilters.vesselFlag);
   const [vesselStatus, setVesselStatus] = useState(initialFilters.vesselStatus);
@@ -102,6 +105,7 @@ export function ArrivalsDeparturesTab({ port, portId }) {
     const nextFilters = readFiltersFromParams(new URLSearchParams(queryString));
 
     setSearch(nextFilters.search);
+    setVesselName(nextFilters.vesselName);
     setVesselType(nextFilters.vesselType);
     setVesselFlag(nextFilters.vesselFlag);
     setVesselStatus(nextFilters.vesselStatus);
@@ -119,7 +123,8 @@ export function ArrivalsDeparturesTab({ port, portId }) {
     page_size: pageSize,
     port_type: movementType,
     ...(movementType !== "departure" && { arrival_type: "arrived" }),
-    vessel_name: appliedFilters.search || undefined,
+    search: appliedFilters.search.trim() || undefined,
+    vessel_name: appliedFilters.vesselName.trim() || undefined,
     vessel_type: appliedFilters.vesselType.length
       ? appliedFilters.vesselType
       : undefined,
@@ -193,6 +198,7 @@ export function ArrivalsDeparturesTab({ port, portId }) {
       const trimmedImo = vesselImo.trim();
 
       if (trimmedSearch) params.set("search", trimmedSearch);
+      if (vesselName.trim()) params.set("vesselName", vesselName.trim());
       if (trimmedFlag) params.set("vesselFlag", trimmedFlag);
       if (trimmedImo) params.set("vesselImo", trimmedImo);
 
@@ -222,6 +228,7 @@ export function ArrivalsDeparturesTab({ port, portId }) {
 
   function handleReset() {
     setSearch("");
+    setVesselName("");
     setVesselType([]);
     setVesselFlag("");
     setVesselStatus([]);
@@ -279,6 +286,8 @@ export function ArrivalsDeparturesTab({ port, portId }) {
         onMovementTypeChange={handleMovementTypeChange}
         search={search}
         setSearch={setSearch}
+        vesselName={vesselName}
+        setVesselName={setVesselName}
         vesselType={vesselType}
         setVesselType={setVesselType}
         vesselFlag={vesselFlag}

@@ -15,6 +15,8 @@ export default function ArrivalsDeparturesFilters({
   onMovementTypeChange,
   search,
   setSearch,
+  vesselName,
+  setVesselName,
   vesselType,
   setVesselType,
   vesselFlag,
@@ -65,18 +67,23 @@ export default function ArrivalsDeparturesFilters({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block min-w-0">
               <span className="mb-1.5 block text-sm font-medium text-slate-700">
-                Vessel name
+                Search
               </span>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search vessel name"
-                  aria-label="Filter by vessel name"
+                  placeholder="Search"
+                  aria-label="Search"
                   className={`${inputClassName} pl-9`}
                 />
               </div>
+            </label>
+
+            <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+              <span className="font-medium text-slate-700">Vessel name</span>
+              <input value={vesselName} onChange={(event) => setVesselName(event.target.value)} placeholder="Search vessel name" aria-label="Filter by vessel name" className={inputClassName} />
             </label>
 
             <label className="flex min-w-0 flex-col gap-1.5 text-sm">

@@ -131,6 +131,7 @@ export function InPortTab({ port }) {
   }
 
   function handleResetFilters() {
+    setSearch("");
     setVesselName("");
     setVesselImo("");
     setVesselFlag("");
