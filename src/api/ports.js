@@ -1,8 +1,9 @@
 import { prepareQueryParams, recordDateKeys, voyageDateKeys } from "@/lib/prepareQueryParams";
 import axiosClient from "./axiosClient";
 
-export async function getPorts({ page = 1, page_size = 20, sort_by = "id", sort_order = "asc", ...filters } = {}) {
+export async function getPorts({ page = 1, page_size = 20, sort_by = "id", sort_order = "asc", ...filters } = {}, { signal } = {}) {
   const { data } = await axiosClient.get("/mersad/ports", {
+    signal,
     params: prepareQueryParams({ page, page_size, sort_by, sort_order, ...filters }, recordDateKeys),
   });
   return data;

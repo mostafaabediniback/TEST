@@ -60,8 +60,9 @@ export async function getPortById(id) {
   return response.data;
 }
 
-export async function getShips({ page = 10, page_size = 20, sort_by = "id", sort_order = "desc", ...filters } = {}) {
+export async function getShips({ page = 10, page_size = 20, sort_by = "id", sort_order = "desc", ...filters } = {}, { signal } = {}) {
   const { data } = await axiosClient.get("/mersad/ships", {
+    signal,
     params: prepareQueryParams({ page, page_size, sort_by, sort_order, ...filters }, recordDateKeys),
   });
   return data;

@@ -6,15 +6,13 @@ import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandDialog,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
 import { useMapController } from "@/context/MapControllerContext";
-import { useShips } from "@/hooks/useShips";
-import { usePorts } from "@/hooks/usePorts";
+import { useAppSearch } from "@/hooks/useAppSearch";
 import { getMapSelectionNavigation } from "@/lib/map/mapSelection";
 import { getSearchMapFocus } from "@/lib/map/mapFocus";
 import { getPortCoordinates } from "@/lib/map/portMarkers";
@@ -23,7 +21,6 @@ import { VesselFlag } from "../VesselFlag";
 
 const RECENT_SEARCHES_KEY = "recent-searches";
 const MAX_RECENT_SEARCHES = 5;
-const PAGE_SIZE = 8;
 
 function useDebouncedValue(value, delay = 300) {
   const [debounced, setDebounced] = React.useState(value);
@@ -36,11 +33,6 @@ function useDebouncedValue(value, delay = 300) {
   return debounced;
 }
 
-function getRows(data) {
-  if (Array.isArray(data)) return data;
-  return data?.items ?? data?.results ?? data?.data ?? [];
-}
-
 function getRecentSearches() {
   try {
     const saved = localStorage.getItem(RECENT_SEARCHES_KEY);
@@ -49,82 +41,6 @@ function getRecentSearches() {
   } catch {
     return [];
   }
-}
-
-function getEntityKey(entity, type) {
-  if (type === "port") return entity?.id ?? entity?.port_id;
-  return entity?.id;
-}
-
-function appendUniqueItems(current, incoming, type) {
-  const seen = new Set(current.map((item) => getEntityKey(item, type)));
-
-  return [
-    ...current,
-    ...incoming.filter((item) => {
-      const key = getEntityKey(item, type);
-      if (key == null || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }),
-  ];
-}
-
-function usePaginatedSearchResults({ query, isImoSearch, type }) {
-  const [page, setPage] = React.useState(1);
-  const [items, setItems] = React.useState([]);
-  const [hasMore, setHasMore] = React.useState(false);
-
-  React.useEffect(() => {
-    setPage(1);
-    setItems([]);
-    setHasMore(false);
-  }, [query, isImoSearch]);
-
-  const enabled = query.length > 0;
-  const params = {
-    page,
-    page_size: PAGE_SIZE,
-    sort_by: "id",
-    sort_order: type === "ship" ? "desc" : "asc",
-    ...(type === "ship"
-      ? {
-          name: enabled && !isImoSearch ? query : undefined,
-          imo_like: isImoSearch ? Number(query) : undefined,
-        }
-      : {
-          name: enabled ? query : undefined,
-        }),
-  };
-
-  const search = type === "ship"
-    ? useShips(params, { enabled })
-    : usePorts(params, { enabled });
-
-  React.useEffect(() => {
-    if (!enabled || search.isPending) return;
-
-    const rows = getRows(search.data);
-    setItems((current) =>
-      page === 1 ? appendUniqueItems([], rows, type) : appendUniqueItems(current, rows, type),
-    );
-
-    // A short page indicates the server has no further results.
-    setHasMore(rows.length >= PAGE_SIZE);
-  }, [enabled, page, search.data, search.isPending, type]);
-
-  const showMore = React.useCallback(() => {
-    if (enabled && !search.isPending && hasMore) {
-      setPage((current) => current + 1);
-    }
-  }, [enabled, hasMore, search.isPending]);
-
-  return {
-    items,
-    loading: enabled && search.isPending,
-    hasMore,
-    showMore,
-  };
 }
 
 function getShipCoordinates(ship) {
@@ -239,28 +155,34 @@ export default function AppSearch({ className }) {
     useMapController();
 
   const debouncedQuery = useDebouncedValue(query.trim());
-  const hasQuery = debouncedQuery.length > 0;
   const hasInput = query.trim().length > 0;
-  const isImoSearch = /^\d+$/.test(debouncedQuery);
+  const isDebouncing = query.trim() !== debouncedQuery;
+  const hasQuery = open && hasInput && !isDebouncing;
 
-  const shipSearch = usePaginatedSearchResults({
-    query: debouncedQuery,
-    isImoSearch,
-    type: "ship",
-  });
-  const portSearch = usePaginatedSearchResults({
-    query: debouncedQuery,
-    isImoSearch: false,
-    type: "port",
-  });
-
-  const showShips = filter === "all" || filter === "ships";
   const showPorts = filter === "all" || filter === "ports";
-  const ships = showShips ? shipSearch.items : [];
-  const ports = showPorts ? portSearch.items : [];
+  const showShips = filter === "all" || filter === "ships";
 
+  const portSearch = useAppSearch({
+    query: debouncedQuery,
+    type: "port",
+    enabled: hasQuery && showPorts,
+  });
+  const shipSearch = useAppSearch({
+    query: debouncedQuery,
+    type: "ship",
+    enabled: hasQuery && showShips,
+  });
+
+  const ports = hasQuery && showPorts ? portSearch.items : [];
+  const ships = hasQuery && showShips ? shipSearch.items : [];
   const visibleLoading =
-    (showShips && shipSearch.loading) || (showPorts && portSearch.loading);
+    isDebouncing ||
+    (showPorts && portSearch.loading) ||
+    (showShips && shipSearch.loading);
+  const visibleError = hasQuery && (
+    (showPorts && portSearch.isError) ||
+    (showShips && shipSearch.isError)
+  );
 
   React.useEffect(() => {
     try {
@@ -457,12 +379,33 @@ export default function AppSearch({ className }) {
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search vessels by name or IMO, or search ports..."
+            placeholder="Search ports or vessels by name or IMO..."
             value={query}
             onValueChange={setQuery}
           />
 
-          <CommandList>
+          {hasInput && (
+            <div className="flex gap-1 px-3 py-2">
+              {["all", "ports", "ships"].map((option) => (
+                <Button
+                  key={option}
+                  type="button"
+                  size="sm"
+                  variant={filter === option ? "secondary" : "ghost"}
+                  aria-pressed={filter === option}
+                  onClick={() => setFilter(option)}
+                >
+                  {option === "all"
+                    ? "All"
+                    : option === "ports"
+                      ? "Ports"
+                      : "Ships"}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <CommandList className="min-h-24 max-h-[min(60vh,480px)] overscroll-contain">
             {!hasInput && recentSearches.length > 0 && (
               <CommandGroup heading="Recent searches">
                 {recentSearches.map((item) => (
@@ -511,38 +454,85 @@ export default function AppSearch({ className }) {
               </CommandGroup>
             )}
 
-            {hasQuery && (
-              <div className="flex gap-1 px-3 py-2">
-                {["all", "ships", "ports"].map((option) => (
-                  <Button
-                    key={option}
-                    type="button"
-                    size="sm"
-                    variant={filter === option ? "secondary" : "ghost"}
-                    onClick={() => setFilter(option)}
-                  >
-                    {option === "all"
-                      ? "All"
-                      : option === "ships"
-                        ? "Ships"
-                        : "Ports"}
-                  </Button>
-                ))}
-              </div>
-            )}
-
-            {hasQuery && visibleLoading && (
-              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+            {hasInput && visibleLoading && ports.length === 0 && ships.length === 0 && (
+              <div role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
                 Searching...
               </div>
             )}
 
-            {hasQuery &&
-              !visibleLoading &&
-              ships.length === 0 &&
-              ports.length === 0 && (
-                <CommandEmpty>No vessels or ports found.</CommandEmpty>
+            {hasQuery && !visibleLoading && !visibleError &&
+              ships.length === 0 && ports.length === 0 && (
+                <div role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
+                  No vessels or ports found.
+                </div>
               )}
+
+            {hasQuery && showPorts && ports.length > 0 && (
+              <CommandGroup heading="Ports">
+                {ports.map((port) => {
+                  const portId = port?.id ?? port?.port_id;
+
+                  return (
+                    <div
+                      key={`port-${portId}`}
+                      className="flex items-center gap-1"
+                    >
+                      <CommandItem
+                        value={`port-${portId}`}
+                        onSelect={() => selectPortDetails(port)}
+                        className="min-w-0 flex-1 gap-3 py-2"
+                      >
+                        <Anchor
+                          className="size-4 shrink-0 text-amber-500"
+                          aria-hidden="true"
+                        />
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">
+                            {port.name ?? `Port ${portId}`}
+                          </span>
+
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {port.country_name
+                              ? `Port [${port.country_name}]`
+                              : port.country_code
+                                ? `Port [${port.country_code}]`
+                                : "Port"}
+                          </span>
+                        </span>
+                      </CommandItem>
+
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Show ${port.name ?? "port"} on map`}
+                        title="Show on map"
+                        onClick={() => selectPort(port)}
+                      >
+                        <MapPin className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  );
+                })}
+
+                {portSearch.hasMore && (
+                  <ShowMoreButton
+                    loading={portSearch.loadingMore}
+                    onClick={portSearch.showMore}
+                  />
+                )}
+              </CommandGroup>
+            )}
+            {hasQuery && showPorts && portSearch.loading && ships.length > 0 && (
+              <div role="status" className="px-3 py-2 text-sm text-muted-foreground">Searching ports...</div>
+            )}
+
+            {hasQuery && showPorts && portSearch.isError && (
+              <div role="alert" className="px-3 py-2 text-sm text-destructive">
+                Could not load ports. <Button type="button" variant="ghost" size="sm" onClick={portSearch.retry}>Retry</Button>
+              </div>
+            )}
 
             {hasQuery && showShips && ships.length > 0 && (
               <CommandGroup heading="Ships">
@@ -596,69 +586,21 @@ export default function AppSearch({ className }) {
 
                 {shipSearch.hasMore && (
                   <ShowMoreButton
-                    loading={shipSearch.loading}
+                    loading={shipSearch.loadingMore}
                     onClick={shipSearch.showMore}
                   />
                 )}
               </CommandGroup>
             )}
 
-            {hasQuery && showPorts && ports.length > 0 && (
-              <CommandGroup heading="Ports">
-                {ports.map((port) => {
-                  const portId = port?.id ?? port?.port_id;
+            {hasQuery && showShips && shipSearch.loading && ports.length > 0 && (
+              <div role="status" className="px-3 py-2 text-sm text-muted-foreground">Searching ships...</div>
+            )}
 
-                  return (
-                    <div
-                      key={`port-${portId}`}
-                      className="flex items-center gap-1"
-                    >
-                      <CommandItem
-                        value={`port-${portId}`}
-                        onSelect={() => selectPortDetails(port)}
-                        className="min-w-0 flex-1 gap-3 py-2"
-                      >
-                        <Anchor
-                          className="size-4 shrink-0 text-amber-500"
-                          aria-hidden="true"
-                        />
-
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate">
-                            {port.name ?? `Port ${portId}`}
-                          </span>
-
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {port.country_name
-                              ? `Port [${port.country_name}]`
-                              : port.country_code
-                                ? `Port [${port.country_code}]`
-                                : "Port"}
-                          </span>
-                        </span>
-                      </CommandItem>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Show ${port.name ?? "port"} on map`}
-                        title="Show on map"
-                        onClick={() => selectPort(port)}
-                      >
-                        <MapPin className="size-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  );
-                })}
-
-                {portSearch.hasMore && (
-                  <ShowMoreButton
-                    loading={portSearch.loading}
-                    onClick={portSearch.showMore}
-                  />
-                )}
-              </CommandGroup>
+            {hasQuery && showShips && shipSearch.isError && (
+              <div role="alert" className="px-3 py-2 text-sm text-destructive">
+                Could not load ships. <Button type="button" variant="ghost" size="sm" onClick={shipSearch.retry}>Retry</Button>
+              </div>
             )}
           </CommandList>
         </Command>
