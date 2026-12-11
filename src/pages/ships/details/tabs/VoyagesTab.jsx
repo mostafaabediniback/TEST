@@ -1,5 +1,4 @@
-import { Input } from "@/components/ui/input";
-import TableFilters from "@/components/shared/TableFilters";
+import TableFilters, { TableFilterInput } from "@/components/shared/TableFilters";
 import DataTable from "@/components/shared/DataTable";
 import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
@@ -200,66 +199,43 @@ export default function VoyagesTab({ voyage }) {
         </p>
       </div>
 
-<TableFilters onSearch={applyFilters} onReset={resetFilters} gridClassName="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Search</span>
-              <Input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Search" aria-label="Search" className="w-full" />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Voyage ID</span>
-              <Input
-                type="number"
-                value={filters.id}
-                onChange={(event) => updateFilter("id", event.target.value)}
-                className="w-full"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Departure port</span>
-              <PortNameDropdown
-                selectedId={filters.departure_port_id}
-                onChange={(id) => updateFilter("departure_port_id", id)}
-                placeholder="Select a departure port"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Arrival port</span>
-              <PortNameDropdown
-                selectedId={filters.arrival_port_id}
-                onChange={(id) => updateFilter("arrival_port_id", id)}
-                placeholder="Select an arrival port"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">
-                Departure date and time
-              </span>
-              <DateRangeFilter
-                className="w-full"
-                dateRange={filters.departureRange}
-                onDateRangeChange={(range) =>
-                  updateFilter("departureRange", range)
-                }
-              />
-            </label>
-
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">
-                Arrival date and time
-              </span>
-              <DateRangeFilter
-                className="w-full"
-                dateRange={filters.arrivalRange}
-                onDateRangeChange={(range) =>
-                  updateFilter("arrivalRange", range)
-                }
-              />
-            </label>
-    </TableFilters>
+<TableFilters onSearch={applyFilters} onReset={resetFilters}>
+        <TableFilterInput
+          value={filters.search}
+          onChange={(event) => updateFilter("search", event.target.value)}
+          placeholder="Search"
+          aria-label="Search"
+        />
+        <TableFilterInput
+          type="number"
+          value={filters.id}
+          onChange={(event) => updateFilter("id", event.target.value)}
+          placeholder="Voyage ID"
+          aria-label="Voyage ID"
+        />
+        <PortNameDropdown
+          selectedId={filters.departure_port_id}
+          onChange={(id) => updateFilter("departure_port_id", id)}
+          placeholder="Select departure port"
+        />
+        <PortNameDropdown
+          selectedId={filters.arrival_port_id}
+          onChange={(id) => updateFilter("arrival_port_id", id)}
+          placeholder="Select arrival port"
+        />
+        <DateRangeFilter
+          compact
+          label="Departure time range"
+          dateRange={filters.departureRange}
+          onDateRangeChange={(range) => updateFilter("departureRange", range)}
+        />
+        <DateRangeFilter
+          compact
+          label="Arrival time range"
+          dateRange={filters.arrivalRange}
+          onDateRangeChange={(range) => updateFilter("arrivalRange", range)}
+        />
+      </TableFilters>
 
       <Card className="py-0">
         <DataTable

@@ -84,6 +84,7 @@ export default function PortNameDropdown({
   <button
     ref={buttonRef}
     type="button"
+    aria-label={placeholder}
     aria-expanded={open}
     onClick={() => setOpen((value) => !value)}
     className="flex h-8 w-full min-w-0 items-center rounded-lg border bg-background px-2.5 pr-16 text-left text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"

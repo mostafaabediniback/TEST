@@ -71,6 +71,7 @@ export default function ShipNameDropdown({
         <button
           ref={buttonRef}
           type="button"
+          aria-label={placeholder}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
           className="flex h-full min-w-0 flex-1 items-center justify-between text-left focus-visible:outline-2 focus-visible:outline-ring"

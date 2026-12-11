@@ -39,6 +39,7 @@ export default function DateRangeFilter({
   maxDate,
   className,
   label: fieldLabel,
+  compact = false,
 }) {
   const { locale } = useLocale();
   const [calendarOverride, setCalendarOverride] = useState(null);
@@ -313,7 +314,7 @@ export default function DateRangeFilter({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <div className="relative inline-flex w-max min-w-0 min-w-full">
+      <div className={cn("relative min-w-0", compact ? "flex w-full" : "inline-flex w-max min-w-full")}>
         <PopoverTrigger
           title={displayLabel}
           aria-label={fieldLabel ?? label}
@@ -321,15 +322,17 @@ export default function DateRangeFilter({
             <Button
               variant="outline"
               className={cn(
-                "h-auto min-h-8 w-max min-w-0 max-w-full justify-start py-1 pe-9 text-start font-normal whitespace-normal",
+                compact
+                  ? "h-8 w-full min-w-0 justify-start gap-2 pe-9 text-start text-sm font-normal whitespace-nowrap border-input"
+                  : "h-auto min-h-8 w-max min-w-0 max-w-full justify-start py-1 pe-9 text-start font-normal whitespace-normal",
                 className,
               )}
             />
           }
         >
-          <CalendarIcon className="me-2 h-4 w-4 shrink-0" />
-          <span className={cn("min-w-0", !hasValue && "text-muted-foreground")}>
-            {displayLabel}
+          <CalendarIcon className={cn("h-4 w-4 shrink-0", !compact && "me-2")} />
+          <span className={cn("min-w-0", compact && "truncate", !hasValue && "text-muted-foreground")}>
+            {compact && hasValue ? label : displayLabel}
           </span>
         </PopoverTrigger>
 

@@ -1,5 +1,4 @@
 import TableFilters from "@/components/shared/TableFilters";
-
 import DateRangeFilter from "@/components/DateRangeFilter";
 
 export default function StatisticsFilters({
@@ -12,39 +11,25 @@ export default function StatisticsFilters({
 }) {
   return (
     <TableFilters onSearch={onSearch} onReset={onReset}>
-
-          <label className="flex max-w-full flex-col gap-1.5 text-sm">
-            <span className="font-medium text-slate-700">
-              Date and time range
-            </span>
-            <DateRangeFilter
-              dateRange={dateRange}
-              onDateRangeChange={onDateRangeChange}
-            />
-          </label>
-
-          <div className="flex flex-col gap-1.5 text-sm">
-            <label
-              htmlFor="statistics-page-size"
-              className="font-medium text-slate-700"
-            >
-              Rows per page
-            </label>
-            <select
-              id="statistics-page-size"
-              value={pageSize}
-              onChange={(event) =>
-                onPageSizeChange(Number(event.target.value))
-              }
-              className="h-8 rounded-lg border border-input bg-background px-3 text-sm"
-            >
-              {[5, 10, 20, 50, 100].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </div>
+      <DateRangeFilter
+        compact
+        dateRange={dateRange}
+        onDateRangeChange={onDateRangeChange}
+        label="Date and time range"
+      />
+      <select
+        id="statistics-page-size"
+        aria-label="Rows per page"
+        value={pageSize}
+        onChange={(event) => onPageSizeChange(Number(event.target.value))}
+        className="h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm"
+      >
+        {[5, 10, 20, 50, 100].map((size) => (
+          <option key={size} value={size}>
+            Rows per page: {size}
+          </option>
+        ))}
+      </select>
     </TableFilters>
   );
 }

@@ -45,18 +45,19 @@ export default function CountryDropdown({
       >
         <button
           type="button"
+          aria-label={placeholder || "Vessel flag"}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
           className="flex h-full min-w-0 flex-1 items-center justify-between text-left focus-visible:outline-2 focus-visible:outline-ring"
         >
           {selected ? (
-            <VesselFlag country={selected} />
+            <VesselFlag country={selected} compact />
           ) : (
-            <span className="text-muted-foreground">
+            <span className="truncate text-muted-foreground">
               {placeholder || "selected Flag"}
             </span>
           )}
-          <span aria-hidden="true" className="ml-2">
+          <span aria-hidden="true" className="ml-2 shrink-0">
             ▾
           </span>
         </button>

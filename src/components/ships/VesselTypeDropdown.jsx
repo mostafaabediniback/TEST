@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 
-export default function VesselTypeDropdown({ selected = [], onChange }) {
+export default function VesselTypeDropdown({ selected = [], onChange, placeholder = "Select vessel subtype" }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const containerRef = useRef(null);
@@ -28,7 +28,7 @@ export default function VesselTypeDropdown({ selected = [], onChange }) {
 
   const label =
     selected.length === 0
-      ? "Select vessel subtype"
+      ? placeholder
       : `${selected.length} vessel type${selected.length === 1 ? "" : "s"} selected`;
 
   useAnchoredDropdown({
@@ -58,6 +58,7 @@ export default function VesselTypeDropdown({ selected = [], onChange }) {
         <button
           ref={buttonRef}
           type="button"
+          aria-label={placeholder}
           aria-expanded={open}
           onClick={() => {
             setSearch("");

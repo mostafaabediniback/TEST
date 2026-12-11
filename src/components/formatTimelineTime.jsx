@@ -1,10 +1,9 @@
-import TableFilters from "@/components/shared/TableFilters";
+import TableFilters, { TableFilterInput } from "@/components/shared/TableFilters";
 import DataTable from "@/components/shared/DataTable";
 import { TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { Input } from "@/components/ui/input";
 import { useVoyagePositionsTimeline } from "@/hooks/useVoyagePositionsTimeline";
 import { formatTimestamp } from "@/lib/dateTime";
 
@@ -59,8 +58,8 @@ export default function VoyageTimelineTable({ voyage }) {
 
   return (
     <div className="space-y-3">
-<TableFilters onSearch={() => applySearch(search)} onReset={() => applySearch("")} gridClassName="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Input className="max-w-xs" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search" />
+<TableFilters onSearch={() => applySearch(search)} onReset={() => applySearch("")}>
+        <TableFilterInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search" />
     </TableFilters>
       <Card className="py-0">
         <DataTable
