@@ -3,13 +3,7 @@ import { toUnixSeconds } from "@/lib/dateTime";
 
 import axiosClient from "./axiosClient";
 
-export async function getShipsInTile({
-  z,
-  x,
-  y,
-  vessel_type,
-  signal,
-}) {
+export async function getShipsInTile({ z, x, y, vessel_type, signal }) {
   const params = new URLSearchParams({ skip: "0" });
 
   const types = Array.isArray(vessel_type)
@@ -22,14 +16,13 @@ export async function getShipsInTile({
     params.append("vessel_type", value);
   }
 
-  const response = await axiosClient.get(
-    `/mersad/ship/${z}/${x}/${y}/tile`,
-    { params, signal },
-  );
+  const response = await axiosClient.get(`/mersad/ship/${z}/${x}/${y}/tile`, {
+    params,
+    signal,
+  });
 
   return response.data;
 }
-
 
 export async function getShipById(id) {
   const response = await axiosClient.get(`/mersad/ship/${id}`);
@@ -44,14 +37,16 @@ export async function getShipPhoto(id) {
   return response.data;
 }
 
-
 export async function getShipPosition(id) {
   const response = await axiosClient.get(`/mersad/ship/${id}/position`);
   return response.data;
 }
 
 export async function getShipPositions(id, { signal } = {}) {
-  const response = await axiosClient.get(`/mersad/ship/${encodeURIComponent(id)}/voyage/positions`, { signal });
+  const response = await axiosClient.get(
+    `/mersad/ship/${encodeURIComponent(id)}/voyage/positions`,
+    { signal },
+  );
   return response.data;
 }
 
@@ -68,6 +63,7 @@ export async function getPortById(id) {
 export async function getShips({
   page = 10,
   page_size = 20,
+  search,
   name,
   flag,
   vessel_class,
@@ -101,6 +97,7 @@ export async function getShips({
   const filters = {
     page,
     page_size,
+    search,
     name,
     flag,
     vessel_class,
@@ -159,12 +156,10 @@ export async function getShipCompanies(id) {
   return response.data;
 }
 
-
 export async function getShipTotalCount() {
   const { data } = await axiosClient.get("/mersad/ships/total_count");
   return Number(data);
 }
-
 
 export async function searchShipsByName(name, page = 1, pageSize = 100, id) {
   const response = await axiosClient.get("/mersad/ships/name", {
@@ -179,8 +174,6 @@ export async function searchShipsByName(name, page = 1, pageSize = 100, id) {
   return response.data;
 }
 
-
-
 export async function getShipVoyages({ shipId, ...params }) {
   const response = await axiosClient.get(
     `/mersad/ship/${encodeURIComponent(shipId)}/voyages`,
@@ -188,4 +181,12 @@ export async function getShipVoyages({ shipId, ...params }) {
   );
 
   return response.data;
+}
+
+export async function getShipSubtype() {
+  const { data } = await axiosClient.get(
+    "/mersad/ship/distinct/subtype_requested",
+  );
+
+  return data;
 }

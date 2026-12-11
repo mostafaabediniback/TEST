@@ -10,7 +10,7 @@ export default function MovementsTable({
   error,
 }) {
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden !p-0">
       {isError && (
         <p role="alert" className="p-4 text-sm text-destructive">
           {error?.message ?? "Could not load vessel movements."}
@@ -21,7 +21,7 @@ export default function MovementsTable({
         <table className="w-full min-w-[800px] text-left text-sm">
           <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
-              {["Vessel", "Movement", "Date and time", "From / to", "Flag", "Status"].map(
+              {["Vessel", "Movement", "Arrival Time","Departure Time", "Departure → Arrival Port", "Flag", "Status"].map(
                 (heading) => (
                   <th key={heading} className="px-4 py-3 font-medium">
                     {heading}
@@ -35,7 +35,7 @@ export default function MovementsTable({
             {isPending ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-4 py-14 text-center text-slate-500"
                 >
                   Loading vessel movements…
@@ -49,7 +49,7 @@ export default function MovementsTable({
 
             {!isPending && !isError && movements.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-14 text-center">
+                <td colSpan={7} className="px-4 py-14 text-center">
                   <Ship className="mx-auto size-8 text-slate-300" />
                   <p className="mt-3 font-medium text-slate-700">
                     No vessel movements found

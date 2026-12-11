@@ -101,7 +101,7 @@ export default function VoyagesTable({
                     aria-label={`${t("viewDetails")}: ${
                       voyage.name ?? voyage.vessel_id
                     }`}
-                    onClick={() => showDetails(voyage)}
+                    onClick={(event) => showDetails(voyage,event)}
                   >
                     <Eye aria-hidden="true" />
                   </Button>

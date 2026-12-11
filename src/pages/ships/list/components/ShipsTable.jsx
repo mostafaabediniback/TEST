@@ -160,7 +160,7 @@ export default function ShipsTable({
                   size="icon-sm"
                   disabled={ship.id == null}
                   aria-label={`${t("viewDetails")}: ${ship.name ?? ship.id}`}
-                  onClick={() => onViewDetails(ship)}
+                  onClick={(event) => onViewDetails(ship,event)}
                 >
                   <Eye aria-hidden="true" />
                 </Button>

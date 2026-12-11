@@ -1,14 +1,10 @@
 import { useAnchoredDropdown } from "@/hooks/useAnchoredDropdown";
-import {
-  VESSEL_TYPE_GROUPS,
-  getVesselTypeGroupState,
-  updateVesselTypeSelection,
-} from "@/lib/vesselTypes";
+import { useShipSubtype } from "@/hooks/useShipSubtype";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 
-export default function VesselTypeDropdown({ selected, onChange }) {
+export default function VesselTypeDropdown({ selected = [], onChange }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const containerRef = useRef(null);
@@ -16,31 +12,39 @@ export default function VesselTypeDropdown({ selected, onChange }) {
   const menuRef = useRef(null);
   const searchRef = useRef(null);
 
-  const filteredGroups = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return VESSEL_TYPE_GROUPS;
+  const {
+    data: vesselTypes = [],
+    isPending,
+    isError,
+  } = useShipSubtype();
 
-    return VESSEL_TYPE_GROUPS.map((group) => ({
-      ...group,
-      types: group.label.toLowerCase().includes(query)
-        ? group.types
-        : group.types.filter((type) => type.toLowerCase().includes(query)),
-    })).filter((group) => group.types.length > 0);
-  }, [search]);
+  const filteredTypes = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return query
+      ? vesselTypes.filter((type) => type.toLowerCase().includes(query))
+      : vesselTypes;
+  }, [search, vesselTypes]);
 
   const label =
     selected.length === 0
-      ? "selected Vessel Type/Subtype"
+      ? "Select vessel subtype"
       : `${selected.length} vessel type${selected.length === 1 ? "" : "s"} selected`;
 
-  useAnchoredDropdown({ open, setOpen, anchorRef: containerRef, menuRef, searchRef });
+  useAnchoredDropdown({
+    open,
+    setOpen,
+    anchorRef: containerRef,
+    menuRef,
+    searchRef,
+  });
 
   function toggleType(type, checked) {
-    onChange(updateVesselTypeSelection(selected, [type], checked));
-  }
-
-  function toggleGroup(group, checked) {
-    onChange(updateVesselTypeSelection(selected, group.types, checked));
+    onChange(
+      checked
+        ? [...selected, type]
+        : selected.filter((item) => item !== type),
+    );
   }
 
   return (
@@ -61,18 +65,10 @@ export default function VesselTypeDropdown({ selected, onChange }) {
           }}
           className="flex h-full min-w-0 flex-1 items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <span
-            className={
-              selected.length === 0
-                ? "truncate text-muted-foreground"
-                : "truncate"
-            }
-          >
+          <span className={selected.length === 0 ? "truncate text-muted-foreground" : "truncate"}>
             {label}
           </span>
-          <span className="shrink-0" aria-hidden="true">
-            ▾
-          </span>
+          <span className="shrink-0" aria-hidden="true">▾</span>
         </button>
 
         {selected.length > 0 && (
@@ -115,61 +111,33 @@ export default function VesselTypeDropdown({ selected, onChange }) {
             </div>
 
             <div className="min-h-0 max-h-64 overflow-y-auto overscroll-contain p-2">
-              {filteredGroups.map((group) => {
-                const state = getVesselTypeGroupState(selected, group);
-
-                return (
-                  <fieldset key={group.id} className="mb-2 last:mb-0">
-                    <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground has-checked:bg-accent/60 has-checked:text-accent-foreground">
-                      <input
-                        type="checkbox"
-                        className="accent-primary"
-                        checked={state.checked}
-                        ref={(element) => {
-                          if (element) {
-                            element.indeterminate = state.indeterminate;
-                          }
-                        }}
-                        onChange={(event) =>
-                          toggleGroup(group, event.target.checked)
-                        }
-                      />
-
-                      <span
-                        className="size-2.5 rounded-full"
-                        style={{ backgroundColor: group.color }}
-                      />
-
-                      {group.label}
-                    </label>
-
-                    <div className="ms-6 space-y-1">
-                      {group.types.map((type) => (
-                        <label
-                          key={type}
-                          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm transition-colors hover:bg-accent hover:text-accent-foreground has-checked:bg-accent/60 has-checked:text-accent-foreground"
-                        >
-                          <input
-                            type="checkbox"
-                            className="accent-primary"
-                            checked={selected.includes(type)}
-                            onChange={(event) =>
-                              toggleType(type, event.target.checked)
-                            }
-                          />
-                          {type}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                );
-              })}
-
-              {filteredGroups.length === 0 && (
-                <p
-                  role="status"
-                  className="px-3 py-2 text-sm text-muted-foreground"
-                >
+              {isPending ? (
+                <p className="px-3 py-2 text-sm text-muted-foreground">
+                  Loading vessel types…
+                </p>
+              ) : isError ? (
+                <p role="alert" className="px-3 py-2 text-sm text-destructive">
+                  Could not load vessel types.
+                </p>
+              ) : filteredTypes.length > 0 ? (
+                filteredTypes.map((type) => (
+                  <label
+                    key={type}
+                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground has-checked:bg-accent/60 has-checked:text-accent-foreground"
+                  >
+                    <input
+                      type="checkbox"
+                      className="accent-primary"
+                      checked={selected.includes(type)}
+                      onChange={(event) =>
+                        toggleType(type, event.target.checked)
+                      }
+                    />
+                    {type}
+                  </label>
+                ))
+              ) : (
+                <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
                   No vessel types found.
                 </p>
               )}

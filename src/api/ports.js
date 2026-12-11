@@ -59,6 +59,7 @@ export async function getPortInPort(
   {
     page = 1,
     page_size = 20,
+    search,
     vessel_name,
     vessel_imo,
     vessel_flag,
@@ -78,11 +79,15 @@ export async function getPortInPort(
   };
 
   if (vessel_name) params.vessel_name = vessel_name;
+  if (search) params.search = search;
   if (vessel_imo) params.vessel_imo = vessel_imo;
   if (vessel_flag) params.vessel_flag = vessel_flag;
 
   const response = await axiosClient.get(`/mersad/port/${id}/in_port`, {
     params,
+          paramsSerializer: {
+        indexes: null,
+      },
     // keep your existing paramsSerializer
   });
 

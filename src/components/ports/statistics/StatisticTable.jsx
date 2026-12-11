@@ -30,7 +30,7 @@ export default function StatisticTable({
   }, [dateOptions.start, dateOptions.end, pageSize]);
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden !p-0">
       <div className="border-b px-4 py-3">
         <h4 className="font-semibold text-slate-900">{config.title}</h4>
       </div>

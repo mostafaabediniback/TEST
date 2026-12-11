@@ -23,6 +23,7 @@ import { VesselFlag } from "../VesselFlag";
 
 const RECENT_SEARCHES_KEY = "recent-searches";
 const MAX_RECENT_SEARCHES = 5;
+const PAGE_SIZE = 8;
 
 function useDebouncedValue(value, delay = 300) {
   const [debounced, setDebounced] = React.useState(value);
@@ -50,6 +51,82 @@ function getRecentSearches() {
   }
 }
 
+function getEntityKey(entity, type) {
+  if (type === "port") return entity?.id ?? entity?.port_id;
+  return entity?.id;
+}
+
+function appendUniqueItems(current, incoming, type) {
+  const seen = new Set(current.map((item) => getEntityKey(item, type)));
+
+  return [
+    ...current,
+    ...incoming.filter((item) => {
+      const key = getEntityKey(item, type);
+      if (key == null || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+  ];
+}
+
+function usePaginatedSearchResults({ query, isImoSearch, type }) {
+  const [page, setPage] = React.useState(1);
+  const [items, setItems] = React.useState([]);
+  const [hasMore, setHasMore] = React.useState(false);
+
+  React.useEffect(() => {
+    setPage(1);
+    setItems([]);
+    setHasMore(false);
+  }, [query, isImoSearch]);
+
+  const enabled = query.length > 0;
+  const params = {
+    page,
+    page_size: PAGE_SIZE,
+    sort_by: "id",
+    sort_order: type === "ship" ? "desc" : "asc",
+    ...(type === "ship"
+      ? {
+          name: enabled && !isImoSearch ? query : undefined,
+          imo_like: isImoSearch ? Number(query) : undefined,
+        }
+      : {
+          name: enabled ? query : undefined,
+        }),
+  };
+
+  const search = type === "ship"
+    ? useShips(params, { enabled })
+    : usePorts(params, { enabled });
+
+  React.useEffect(() => {
+    if (!enabled || search.isPending) return;
+
+    const rows = getRows(search.data);
+    setItems((current) =>
+      page === 1 ? appendUniqueItems([], rows, type) : appendUniqueItems(current, rows, type),
+    );
+
+    // A short page indicates the server has no further results.
+    setHasMore(rows.length >= PAGE_SIZE);
+  }, [enabled, page, search.data, search.isPending, type]);
+
+  const showMore = React.useCallback(() => {
+    if (enabled && !search.isPending && hasMore) {
+      setPage((current) => current + 1);
+    }
+  }, [enabled, hasMore, search.isPending]);
+
+  return {
+    items,
+    loading: enabled && search.isPending,
+    hasMore,
+    showMore,
+  };
+}
+
 function getShipCoordinates(ship) {
   const positions = [
     ship?.position,
@@ -64,9 +141,7 @@ function getShipCoordinates(ship) {
       const lng = Number(position[0]);
       const lat = Number(position[1]);
 
-      if (Number.isFinite(lng) && Number.isFinite(lat)) {
-        return [lng, lat];
-      }
+      if (Number.isFinite(lng) && Number.isFinite(lat)) return [lng, lat];
     }
 
     const rawLng =
@@ -87,9 +162,7 @@ function getShipCoordinates(ship) {
     const lng = Number(rawLng);
     const lat = Number(rawLat);
 
-    if (Number.isFinite(lng) && Number.isFinite(lat)) {
-      return [lng, lat];
-    }
+    if (Number.isFinite(lng) && Number.isFinite(lat)) return [lng, lat];
   }
 
   return null;
@@ -99,16 +172,12 @@ function getZoomedSelectionPath(_mapTarget, type, id, coordinates) {
   const [lng, lat] = coordinates;
   const z = 12;
   const tileCount = 2 ** z;
-
   const safeLng = Math.max(-180, Math.min(180, lng));
   const safeLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
 
   const x = Math.max(
     0,
-    Math.min(
-      tileCount - 1,
-      Math.floor(((safeLng + 180) / 360) * tileCount),
-    ),
+    Math.min(tileCount - 1, Math.floor(((safeLng + 180) / 360) * tileCount)),
   );
 
   const latRadians = (safeLat * Math.PI) / 180;
@@ -117,8 +186,7 @@ function getZoomedSelectionPath(_mapTarget, type, id, coordinates) {
     Math.min(
       tileCount - 1,
       Math.floor(
-        ((1 - Math.asinh(Math.tan(latRadians)) / Math.PI) / 2) *
-          tileCount,
+        ((1 - Math.asinh(Math.tan(latRadians)) / Math.PI) / 2) * tileCount,
       ),
     ),
   );
@@ -138,76 +206,73 @@ function getZoomedSelectionPath(_mapTarget, type, id, coordinates) {
 
 function getSelectionMapPath(type, id, coordinates) {
   const mapTarget = getMapSelectionNavigation(type, id, coordinates);
+  return mapTarget
+    ? getZoomedSelectionPath(mapTarget.to, type, id, coordinates)
+    : null;
+}
 
-  if (!mapTarget) return null;
-
-  return getZoomedSelectionPath(
-    mapTarget.to,
-    type,
-    id,
-    coordinates,
+function ShowMoreButton({ loading, onClick }) {
+  return (
+    <div className="px-3 py-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="w-full"
+        disabled={loading}
+        onClick={onClick}
+      >
+        {loading ? "Loading..." : "Show more"}
+      </Button>
+    </div>
   );
 }
 
 export default function AppSearch({ className }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [recentSearches, setRecentSearches] =
-    React.useState(getRecentSearches);
+  const [filter, setFilter] = React.useState("all");
+  const [recentSearches, setRecentSearches] = React.useState(getRecentSearches);
 
   const navigate = useNavigate();
-  const { setSelectedShip, setSelectedPort, requestMapFocus } = useMapController();
+  const { setSelectedShip, setSelectedPort, requestMapFocus } =
+    useMapController();
 
   const debouncedQuery = useDebouncedValue(query.trim());
   const hasQuery = debouncedQuery.length > 0;
   const hasInput = query.trim().length > 0;
   const isImoSearch = /^\d+$/.test(debouncedQuery);
 
+  const shipSearch = usePaginatedSearchResults({
+    query: debouncedQuery,
+    isImoSearch,
+    type: "ship",
+  });
+  const portSearch = usePaginatedSearchResults({
+    query: debouncedQuery,
+    isImoSearch: false,
+    type: "port",
+  });
+
+  const showShips = filter === "all" || filter === "ships";
+  const showPorts = filter === "all" || filter === "ports";
+  const ships = showShips ? shipSearch.items : [];
+  const ports = showPorts ? portSearch.items : [];
+
+  const visibleLoading =
+    (showShips && shipSearch.loading) || (showPorts && portSearch.loading);
+
   React.useEffect(() => {
     try {
-      localStorage.setItem(
-        RECENT_SEARCHES_KEY,
-        JSON.stringify(recentSearches),
-      );
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(recentSearches));
     } catch {
       // Ignore storage errors, such as browser storage being unavailable.
     }
   }, [recentSearches]);
 
-const shipSearch = useShips(
-  {
-    page: 1,
-    page_size: 8,
-    name: hasQuery && !isImoSearch ? debouncedQuery : undefined,
-    imo_like: isImoSearch ? Number(debouncedQuery) : undefined,
-    sort_by: "id",
-    sort_order: "desc",
-  },
-  { enabled: hasQuery },
-);
-
-  const portSearch = usePorts(
-    {
-      page: 1,
-      page_size: 8,
-      name: debouncedQuery || undefined,
-      sort_by: "id",
-      sort_order: "asc",
-    },
-    { enabled: hasQuery },
-  );
-
-  const ships = getRows(shipSearch.data);
-  const ports = getRows(portSearch.data);
-  const loading =
-    hasQuery && (shipSearch.isPending || portSearch.isPending);
-
   React.useEffect(() => {
     function handleKeyDown(event) {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === "k"
-      ) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((current) => !current);
       }
@@ -218,7 +283,10 @@ const shipSearch = useShips(
   }, []);
 
   React.useEffect(() => {
-    if (!open) setQuery("");
+    if (!open) {
+      setQuery("");
+      setFilter("all");
+    }
   }, [open]);
 
   function navigateSearchResult(path) {
@@ -287,12 +355,7 @@ const shipSearch = useShips(
       return;
     }
 
-    const mapTarget = getMapSelectionNavigation(
-      "port",
-      portId,
-      coordinates,
-    );
-
+    const mapTarget = getMapSelectionNavigation("port", portId, coordinates);
     if (!mapTarget) return;
 
     const selectedPort = {
@@ -312,10 +375,8 @@ const shipSearch = useShips(
       coordinates,
     );
 
-    const detailPath = `/ports/${portId}`;
-
     selectResult(path, port.name ?? `Port ${portId}`, "port", {
-      detailPath,
+      detailPath: `/ports/${portId}`,
       entity: selectedPort,
       mapPath: path,
     });
@@ -330,12 +391,7 @@ const shipSearch = useShips(
       return;
     }
 
-    const mapTarget = getMapSelectionNavigation(
-      "ship",
-      shipId,
-      coordinates,
-    );
-
+    const mapTarget = getMapSelectionNavigation("ship", shipId, coordinates);
     if (!mapTarget) return;
 
     const selectedShip = {
@@ -355,10 +411,8 @@ const shipSearch = useShips(
       coordinates,
     );
 
-    const detailPath = `/ships/${shipId}`;
-
     selectResult(path, ship.name ?? `Ship ${shipId}`, "ship", {
-      detailPath,
+      detailPath: `/ships/${shipId}`,
       entity: selectedShip,
       mapPath: path,
     });
@@ -375,7 +429,6 @@ const shipSearch = useShips(
       return;
     }
 
-    // Fallback for older recent-search entries.
     setOpen(false);
     navigateSearchResult(item.mapPath ?? item.path);
   }
@@ -458,20 +511,40 @@ const shipSearch = useShips(
               </CommandGroup>
             )}
 
-            {hasQuery && loading && (
+            {hasQuery && (
+              <div className="flex gap-1 px-3 py-2">
+                {["all", "ships", "ports"].map((option) => (
+                  <Button
+                    key={option}
+                    type="button"
+                    size="sm"
+                    variant={filter === option ? "secondary" : "ghost"}
+                    onClick={() => setFilter(option)}
+                  >
+                    {option === "all"
+                      ? "All"
+                      : option === "ships"
+                        ? "Ships"
+                        : "Ports"}
+                  </Button>
+                ))}
+              </div>
+            )}
+
+            {hasQuery && visibleLoading && (
               <div className="px-3 py-6 text-center text-sm text-muted-foreground">
                 Searching...
               </div>
             )}
 
             {hasQuery &&
-              !loading &&
+              !visibleLoading &&
               ships.length === 0 &&
               ports.length === 0 && (
                 <CommandEmpty>No vessels or ports found.</CommandEmpty>
               )}
 
-            {hasQuery && ships.length > 0 && (
+            {hasQuery && showShips && ships.length > 0 && (
               <CommandGroup heading="Ships">
                 {ships.map((ship) => (
                   <div
@@ -494,12 +567,10 @@ const shipSearch = useShips(
                         </span>
 
                         <span className="flex min-w-0 items-center gap-1 truncate text-xs text-muted-foreground">
+                          {ship?.imo && <>{ship?.imo}</>}
                           {ship.vessel_type && (
-                            <span className="truncate">
-                              {ship.vessel_type}
-                            </span>
+                            <span className="truncate">{ship.vessel_type}</span>
                           )}
-
                           {ship.flag && (
                             <>
                               {ship.vessel_type && <span>·</span>}
@@ -522,10 +593,17 @@ const shipSearch = useShips(
                     </Button>
                   </div>
                 ))}
+
+                {shipSearch.hasMore && (
+                  <ShowMoreButton
+                    loading={shipSearch.loading}
+                    onClick={shipSearch.showMore}
+                  />
+                )}
               </CommandGroup>
             )}
 
-            {hasQuery && ports.length > 0 && (
+            {hasQuery && showPorts && ports.length > 0 && (
               <CommandGroup heading="Ports">
                 {ports.map((port) => {
                   const portId = port?.id ?? port?.port_id;
@@ -573,6 +651,13 @@ const shipSearch = useShips(
                     </div>
                   );
                 })}
+
+                {portSearch.hasMore && (
+                  <ShowMoreButton
+                    loading={portSearch.loading}
+                    onClick={portSearch.showMore}
+                  />
+                )}
               </CommandGroup>
             )}
           </CommandList>

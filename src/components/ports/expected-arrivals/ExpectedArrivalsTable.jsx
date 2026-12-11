@@ -8,8 +8,8 @@ const HEADERS = [
   "IMO",
   "Type",
   "Flag",
-  "Expected arrival",
-  "From",
+  "Arrival Time",
+  "Departure Port",
   "Status",
   "Speed",
 ];
@@ -19,12 +19,12 @@ export default function ExpectedArrivalsTable({
   isPending,
   isError,
   error,
-  isFetching,
-  onRefresh,
+  // isFetching
+  // onRefresh,
 }) {
   return (
-    <Card className="overflow-hidden">
-      <div className="flex justify-end border-b p-3">
+    <Card className="overflow-hidden !p-0">
+      {/* <div className="flex justify-end border-b p-3">
         <button
           type="button"
           onClick={onRefresh}
@@ -33,7 +33,7 @@ export default function ExpectedArrivalsTable({
         >
           {isFetching ? "Refreshing…" : "Refresh"}
         </button>
-      </div>
+      </div> */}
 
       {isError && (
         <p role="alert" className="p-4 text-sm text-destructive">

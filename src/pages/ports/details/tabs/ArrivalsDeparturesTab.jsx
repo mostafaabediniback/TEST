@@ -99,9 +99,7 @@ export function ArrivalsDeparturesTab({ port, portId }) {
   );
 
   useEffect(() => {
-    const nextFilters = readFiltersFromParams(
-      new URLSearchParams(queryString),
-    );
+    const nextFilters = readFiltersFromParams(new URLSearchParams(queryString));
 
     setSearch(nextFilters.search);
     setVesselType(nextFilters.vesselType);
@@ -239,59 +237,39 @@ export function ArrivalsDeparturesTab({ port, portId }) {
     });
   }
 
-  const movements = (data?.items ?? [])
-    .flatMap((voyage) => {
-      const common = {
-        vessel: voyage.ship?.name ?? "Unknown vessel",
-        shipId: voyage.ship?.id,
-        imo: voyage.ship?.imo,
-        flag: voyage.ship?.flag,
-        status: voyage.navigational_status ?? "—",
-      };
+  // One movement row per API record, retaining the API response order.
+  // This assumes arrival_port_id identifies the destination port.
+  const movements = (data?.items ?? []).map((voyage) => {
+    const isArrival = String(voyage.arrival_port_id) === String(portId);
 
-      const rows = [];
-
-      if (
-        (movementType === "all" || movementType === "arrival") &&
-        voyage.arrival_time != null
-      ) {
-        rows.push({
-          ...common,
-          id: `arrival-${voyage.id}`,
-          type: "Arrival",
-          timestamp: voyage.arrival_time,
-          route: `${voyage.departure_port_name ?? "—"} → ${
+    return {
+      id: voyage.id,
+      vessel: voyage.ship?.name ?? "Unknown vessel",
+      shipId: voyage.ship?.id,
+      imo: voyage.ship?.imo,
+      flag: voyage.ship?.flag,
+      status: voyage.navigational_status ?? "—",
+      type: isArrival ? "Arrival" : "Departure",
+      // timestamp: isArrival ? voyage.arrival_time : voyage.departure_time,
+      arrival_time: voyage.arrival_time,
+      departure_time: voyage.departure_time,
+      route: isArrival
+        ? `${voyage.departure_port_name ?? "—"} → ${
             voyage.arrival_port_name ?? port?.name ?? "—"
-          }`,
-        });
-      }
-
-      if (
-        (movementType === "all" || movementType === "departure") &&
-        voyage.departure_time != null
-      ) {
-        rows.push({
-          ...common,
-          id: `departure-${voyage.id}`,
-          type: "Departure",
-          timestamp: voyage.departure_time,
-          route: `${voyage.departure_port_name ?? port?.name ?? "—"} → ${
+          }`
+        : `${voyage.departure_port_name ?? port?.name ?? "—"} → ${
             voyage.arrival_port_name ?? "—"
           }`,
-        });
-      }
-
-      return rows;
-    })
-    .sort((a, b) => Number(b.timestamp) - Number(a.timestamp));
+    };
+  });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">
+        {/* <h2 className="text-xl font-semibold text-slate-900">
           Arrivals and departures
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        </h2> */}
+        <p className=" text-sm text-slate-500">
           Vessel movements{port?.name ? ` at ${port.name}` : ""}.
         </p>
       </div>

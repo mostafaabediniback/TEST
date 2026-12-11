@@ -104,11 +104,11 @@ export default function StatisticsTab({ portId }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">
+        {/* <h2 className="text-xl font-semibold text-slate-900">
           Port statistics
-        </h2>
+        </h2> */}
         <p className="mt-1 text-sm text-slate-500">
           Arrival and departure breakdowns for this port.
         </p>

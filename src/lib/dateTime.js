@@ -46,10 +46,11 @@ export function timestampToDate(value, { unit = "seconds" } = {}) {
     if (typeof input === "number" || NUMERIC_TIMESTAMP.test(input)) {
       const timestamp = Number(input);
       if (!Number.isFinite(timestamp)) return undefined;
-      const milliseconds = unit === "milliseconds" ||
+      const milliseconds =
+        unit === "milliseconds" ||
         (unit === "auto" && Math.abs(timestamp) >= 1e12)
-        ? timestamp
-        : timestamp * 1000;
+          ? timestamp
+          : timestamp * 1000;
       date = new Date(milliseconds);
     } else {
       // Reject browser-dependent date formats such as 10/11/2026.
@@ -79,13 +80,16 @@ export function toUnixMilliseconds(value, options) {
  * The browser locale/time zone are used unless explicitly provided. `options`
  * accepts Intl.DateTimeFormat options, e.g. dateStyle/timeStyle or hour/minute.
  */
-export function formatTimestamp(value, {
-  locale,
-  timeZone,
-  unit = "seconds",
-  fallback = "—",
-  options = DISPLAY_OPTIONS,
-} = {}) {
+export function formatTimestamp(
+  value,
+  {
+    locale,
+    timeZone,
+    unit = "seconds",
+    fallback = "—",
+    options = DISPLAY_OPTIONS,
+  } = {},
+) {
   const date = timestampToDate(value, { unit });
   if (!date) return fallback;
 
@@ -95,8 +99,10 @@ export function formatTimestamp(value, {
   }).format(date);
 }
 
-
-export function formatVesselTimestamp(timestampSeconds, timezoneOffsetHours = 0) {
+export function formatVesselTimestamp(
+  timestampSeconds,
+  timezoneOffsetHours = 0,
+) {
   if (timestampSeconds == null) return "";
 
   const date = new Date(
@@ -114,7 +120,6 @@ export function formatVesselTimestamp(timestampSeconds, timezoneOffsetHours = 0)
     hourCycle: "h23",
   }).format(date);
 }
-
 
 const RELATIVE_TIME_UNITS = [
   ["year", 365 * 24 * 60 * 60],
@@ -134,13 +139,16 @@ const RELATIVE_TIME_UNITS = [
  * Intl.RelativeTimeFormat options (numeric: "auto" by default).
  * Months and years use elapsed durations of 30 and 365 days respectively.
  */
-export function formatRelativeTime(value, {
-  locale,
-  unit = "seconds",
-  now = new Date(),
-  fallback = "—",
-  options = {},
-} = {}) {
+export function formatRelativeTime(
+  value,
+  {
+    locale,
+    unit = "seconds",
+    now = new Date(),
+    fallback = "—",
+    options = {},
+  } = {},
+) {
   const date = timestampToDate(value, { unit });
   const reference = timestampToDate(now, { unit });
   if (!date || !reference) return fallback;
@@ -150,9 +158,17 @@ export function formatRelativeTime(value, {
     ([name, size]) => name === "second" || Math.abs(seconds) >= size,
   );
   const amount = Math.trunc(seconds / duration);
-  const displayLocale = locale ?? (
-    typeof document !== "undefined" ? document.documentElement.lang || undefined : undefined
-  );
+  const displayLocale =
+    locale ??
+    (typeof document !== "undefined"
+      ? document.documentElement.lang || undefined
+      : undefined);
 
   return new Intl.RelativeTimeFormat(displayLocale, { numeric: "auto", ...options }).format(amount, relativeUnit);
+  // return new Intl.DateTimeFormat("en-GB", {
+  //   ...options,
+  //   calendar: "gregory",
+  //   numberingSystem: "latn",
+  //   timeZone: "UTC",
+  // }).format(data);
 }

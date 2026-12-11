@@ -3,7 +3,7 @@ import VoyagesTab from "./tabs/VoyagesTab";
 
 export const tabPages = {
   Voyages: VoyagesTab,
-  "Vessel characteristics": VesselCharacteristicsTab,
+  // "Vessel characteristics": VesselCharacteristicsTab,
 };
 
 export const tabs = ["Overview", ...Object.keys(tabPages)];

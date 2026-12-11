@@ -23,7 +23,7 @@ export default function ExpectedArrivalsFilters({
   };
 
   return (
-    <Card className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <Card className="rounded-xl border border-slate-200 bg-white p-2 sm:p-5">
       <div className="flex flex-wrap items-start gap-4">
         <label className="flex w-full flex-col gap-1.5 text-sm sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]">
           <span className="font-medium text-slate-700">Vessel name</span>

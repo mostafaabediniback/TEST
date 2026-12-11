@@ -232,12 +232,12 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">
+        {/* <h2 className="text-xl font-semibold text-slate-900">
           Expected arrivals
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        </h2> */}
+        <p className="text-sm text-slate-500">
           Vessels expected to arrive{port?.name ? ` at ${port.name}` : ""}.
         </p>
       </div>
@@ -261,7 +261,7 @@ const ExpectedArrivalsTab = ({ port, portId }) => {
         isError={isError}
         error={error}
         isFetching={isFetching}
-        onRefresh={refetch}
+        // onRefresh={refetch}
       />
 
       <PortsPagination

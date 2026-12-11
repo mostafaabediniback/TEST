@@ -5,6 +5,7 @@ import { VesselFlag } from "@/components/VesselFlag";
 import TimestampWithRelative from "@/components/TimestampWithRelative";
 
 export default function MovementRow({ movement }) {
+  console.log(movement)
   return (
     <tr className="hover:bg-slate-50">
       <td className="px-4 py-3">
@@ -32,7 +33,10 @@ export default function MovementRow({ movement }) {
       </td>
 
       <td className="px-4 py-3 text-slate-600">
-        <TimestampWithRelative value={movement.timestamp} />
+        <TimestampWithRelative value={movement.arrival_time} unit="seconds" />
+      </td>
+      <td className="px-4 py-3 text-slate-600">
+        <TimestampWithRelative value={movement.departure_time} unit="seconds" />
       </td>
 
       <td className="px-4 py-3 text-slate-600">{movement.route}</td>

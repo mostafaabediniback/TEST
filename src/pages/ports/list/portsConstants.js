@@ -1,6 +1,6 @@
 export const columns = [
   { key: "name", labelKey: "name" },
-  { key: "unlo_code", labelKey: "unloCode" },
+  // { key: "unlo_code", labelKey: "unloCode" },
   { key: "country_name", labelKey: "country" },
   { key: "country_code", labelKey: "countryCode" },
   { key: "timezone", labelKey: "timezone" },

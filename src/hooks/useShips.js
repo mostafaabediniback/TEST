@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 export function useShips({
   page = 1,
   page_size = 20,
+  search,
   name,
   flag,
   vessel_class,
@@ -35,6 +36,7 @@ export function useShips({
   const params = {
     page,
     page_size,
+    search,
     name,
     flag,
     vessel_class,

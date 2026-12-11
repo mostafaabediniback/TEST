@@ -344,8 +344,8 @@ export default function StopTime({ portId = DEFAULT_PORT_ID }) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">Stop time</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        {/* <h2 className="text-xl font-semibold text-slate-900">Stop time</h2> */}
+        <p className=" text-sm text-slate-500">
           Vessel status periods and durations at this port.
         </p>
       </div>

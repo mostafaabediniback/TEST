@@ -26,7 +26,8 @@ export default function StopTimeTable({
   const pageCount = Math.max(1, data?.pages ?? Math.ceil(total / pageSize));
 
   return (
-    <Card className="overflow-hidden">
+<>
+    <Card className="overflow-hidden !p-0">
       {isError && (
         <p role="alert" className="p-4 text-sm text-destructive">
           {error?.message ?? "Could not load stop-time data."}
@@ -39,21 +40,18 @@ export default function StopTimeTable({
             <tr>
               <th className="px-4 py-3 font-medium">Vessel</th>
               <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">From</th>
-              <th className="px-4 py-3 font-medium">To</th>
+              <th className="px-4 py-3 font-medium">Departure Time</th>
+              <th className="px-4 py-3 font-medium">Arrival Time</th>
               <th className="px-4 py-3 font-medium">Duration</th>
-              <th className="px-4 py-3 font-medium">From voyage</th>
-              <th className="px-4 py-3 font-medium">To voyage</th>
+              <th className="px-4 py-3 font-medium">Departure Port</th>
+              <th className="px-4 py-3 font-medium">Arrival Port</th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-slate-100">
             {isPending ? (
               <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-8 text-center text-slate-500"
-                >
+                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
                   Loading…
                 </td>
               </tr>
@@ -65,26 +63,50 @@ export default function StopTimeTable({
                       to={`/ships/${encodeURIComponent(item.ship_id)}`}
                       className="font-medium text-emerald-800 underline-offset-4 hover:underline"
                     >
-                      {item.ship_name}
+                      {item.ship_name ?? "—"}
                     </Link>
                   </td>
+
                   <td className="px-4 py-3 text-slate-700">
                     {item.status ?? "—"}
                   </td>
+
                   <td className="px-4 py-3 text-slate-700">
                     {formatDateTime(item.from_time, item.from_time_h)}
                   </td>
+
                   <td className="px-4 py-3 text-slate-700">
                     {formatDateTime(item.to_time, item.to_time_h)}
                   </td>
+
                   <td className="px-4 py-3 text-slate-700">
                     {item.duration_seconds_h ?? "—"}
                   </td>
+
                   <td className="px-4 py-3 text-slate-700">
-                    {item.from_voyage_id ?? "—"}
+                    {item.departure_port_id != null ? (
+                      <Link
+                        to={`/ports/${encodeURIComponent(item.departure_port_id)}`}
+                        className="font-medium text-emerald-800 underline-offset-4 hover:underline"
+                      >
+                        {item.departure_port_name ?? "—"}
+                      </Link>
+                    ) : (
+                      item.departure_port_name ?? "—"
+                    )}
                   </td>
+
                   <td className="px-4 py-3 text-slate-700">
-                    {item.to_voyage_id ?? "—"}
+                    {item.arrival_port_id != null ? (
+                      <Link
+                        to={`/ports/${encodeURIComponent(item.arrival_port_id)}`}
+                        className="font-medium text-emerald-800 underline-offset-4 hover:underline"
+                      >
+                        {item.arrival_port_name ?? "—"}
+                      </Link>
+                    ) : (
+                      item.arrival_port_name ?? "—"
+                    )}
                   </td>
                 </tr>
               ))
@@ -92,10 +114,7 @@ export default function StopTimeTable({
 
             {!isPending && !isError && items.length === 0 && (
               <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-8 text-center text-slate-500"
-                >
+                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
                   No stop-time records found.
                 </td>
               </tr>
@@ -104,7 +123,8 @@ export default function StopTimeTable({
         </table>
       </div>
 
-      <div className="border-t p-3">
+    </Card>
+      <div className="">
         <PortsPagination
           page={page}
           pageCount={pageCount}
@@ -115,6 +135,6 @@ export default function StopTimeTable({
           onPageSizeChange={onPageSizeChange}
         />
       </div>
-    </Card>
+</>
   );
 }

@@ -115,6 +115,7 @@ export default function Ships() {
   const { data, isPending, isError, error } = useShips({
     page,
     page_size: pageSize,
+    search: filtersToValue(appliedFilters.search),
     name: filtersToValue(appliedFilters.name),
 
     // Typed IMO input is sent as imo_like.
@@ -201,7 +202,7 @@ export default function Ships() {
     setPage(1);
   }
 
-  function showDetails(ship) {
+  function showDetails(ship, event) {
     const tableState = { filters, page, pageSize, visibleColumns };
 
     const target = getShipDetailsNavigation(ship, {
@@ -209,6 +210,11 @@ export default function Ships() {
       returnTo: location.pathname + location.search,
       tableState,
     });
+
+    if (event?.ctrlKey || event?.metaKey) {
+      window.open(target.to, "_blank", "noopener,noreferrer");
+      return;
+    }
 
     navigate(target.to, { state: target.state });
   }

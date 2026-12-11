@@ -84,9 +84,7 @@ export default function PortsTable({
               </PopoverTrigger>
 
               <PopoverContent align="start" className="w-56">
-                <p className="mb-2 text-sm font-semibold">
-                  Alternative names
-                </p>
+                <p className="mb-2 text-sm font-semibold">Alternative names</p>
                 <ul className="space-y-1">
                   {names.map((name, index) => (
                     <li
@@ -159,7 +157,16 @@ export default function PortsTable({
                   size="icon"
                   aria-label={`View details for ${port.name}`}
                   title="View port details"
-                  onClick={() => navigate(`/ports/${port.id}`)}
+                  onClick={(event) => {
+                    const to = `/ports/${port.id}`;
+
+                    if (event.ctrlKey || event.metaKey) {
+                      window.open(to, "_blank", "noopener,noreferrer");
+                      return;
+                    }
+
+                    navigate(to);
+                  }}
                 >
                   <Eye className="size-4" aria-hidden="true" />
                 </Button>

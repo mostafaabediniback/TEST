@@ -1,8 +1,8 @@
 export const columns = [
   { key: "vessel_name", label: "Vessel Name" },
-  { key: "vessel_details", label: "Vessel Type / Subtype" },
-  // { key: "id", label: "Voyage ID" },
   { key: "vessel_imo", labelKey: "IMO" },
+  { key: "vessel_details", label: "Vessel Type" },
+  // { key: "id", label: "Voyage ID" },
   { key: "departure_port_name", labelKey: "Departure Port" },
   // { key: "departure_port_id", labelKey: "departurePortId" },
   { key: "departure_time", labelKey: "Departure Time" },

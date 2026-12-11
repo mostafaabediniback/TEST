@@ -1,12 +1,13 @@
 // shipsConstants.js
 export const columns = [
-  { key: "name", labelKey: "name" },
+  { key: "name", labelKey: "Vessel Name" },
   { key: "imo", labelKey: "imo" },
   { key: "flag", labelKey: "flag" },
-  { key: "vessel_type_subtype", label: "Vessel Type / Subtype" },
-  { key: "vessel_class", labelKey: "vesselClass" },
-  { key: "vessel_maker", labelKey: "maker" },
-  { key: "yob", labelKey: "yearBuilt" },
+  { key: "vessel_type_subtype", label: "Vessel Type" },
+  { key: "navigational_status", labelKey: "navigational_status" },
+  { key: "ais_class", labelKey: "ais_class" },
+  // { key: "vessel_maker", labelKey: "maker" },
+  // { key: "yob", labelKey: "yearBuilt" },
   { key: "dwt", labelKey: "dwt" },
 ];
 

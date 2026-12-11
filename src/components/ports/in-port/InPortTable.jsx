@@ -4,14 +4,14 @@ import { Card } from "@/components/ui/card";
 import InPortRow from "./InPortRow";
 
 const headers = [
-  "Vessel",
+  "Vessel Name",
   "IMO",
-  "Type",
+  "Vessel Type",
   "Flag",
   "Time Elapsed",
-  "Status",
-  "Arrival",
-  "From",
+  "navigational Status",
+  "Arrival Time",
+  "Departure Port",
   "Speed",
 ];
 
@@ -22,7 +22,7 @@ export default function InPortTable({
   error,
 }) {
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden !p-0">
       {isError && (
         <p role="alert" className="p-4 text-sm text-destructive">
           {error?.message ?? "Could not load vessels in port."}

@@ -24,6 +24,9 @@ export function InPortTab({ port }) {
   const [vesselName, setVesselName] = useState(
     searchParams.get("vessel_name") ?? "",
   );
+  const [search, setSearch] = useState(
+    searchParams.get("search") ?? "",
+  );
   const [vesselImo, setVesselImo] = useState(
     searchParams.get("vessel_imo") ?? "",
   );
@@ -70,6 +73,7 @@ export function InPortTab({ port }) {
 
   function handleSearch() {
     const filters = {
+      search: search.trim() || undefined,
       vessel_name: vesselName.trim() || undefined,
       vessel_imo: vesselImo.trim() || undefined,
       vessel_flag: vesselFlag.trim() || undefined,
@@ -90,6 +94,7 @@ export function InPortTab({ port }) {
     params.set("tab", "In port");
 
     for (const key of [
+      "search",
       "vessel_name",
       "vessel_imo",
       "vessel_flag",
@@ -101,6 +106,7 @@ export function InPortTab({ port }) {
       params.delete(key);
     }
 
+    if (filters.search) params.set("search", filters.search);
     if (filters.vessel_name) params.set("vessel_name", filters.vessel_name);
     if (filters.vessel_imo) params.set("vessel_imo", filters.vessel_imo);
     if (filters.vessel_flag) params.set("vessel_flag", filters.vessel_flag);
@@ -136,6 +142,7 @@ export function InPortTab({ port }) {
 
     const params = new URLSearchParams(searchParams);
     for (const key of [
+      "search",
       "vessel_name",
       "vessel_imo",
       "vessel_flag",
@@ -178,17 +185,19 @@ export function InPortTab({ port }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">
+        {/* <h2 className="text-xl font-semibold text-slate-900">
           Vessels in port
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        </h2> */}
+        <p className=" text-sm text-slate-500">
           Vessels currently in port{port?.name ? ` at ${port.name}` : ""}.
         </p>
       </div>
 
       <InPortFilters
+        search={search}
+        setSearch={setSearch}
         vesselName={vesselName}
         setVesselName={setVesselName}
         vesselImo={vesselImo}

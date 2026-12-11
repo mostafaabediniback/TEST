@@ -177,7 +177,7 @@ export default function Voyages() {
     );
   }
 
-  function showDetails(voyage) {
+  function showDetails(voyage, event) {
     const tableState = {
       filters: {
         ...filters,
@@ -194,9 +194,14 @@ export default function Voyages() {
     const returnTo = location.pathname + location.search;
 
     const target = getShipDetailsNavigation(
-      { id: voyage.ship_id },
+      { id: voyage.vessel_id },
       { source: "table", returnTo, tableState },
     );
+
+    if (event?.ctrlKey || event?.metaKey) {
+      window.open(target.to, "_blank", "noopener,noreferrer");
+      return;
+    }
 
     navigate(target.to, { state: target.state });
   }
