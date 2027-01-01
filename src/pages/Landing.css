@@ -1,9 +1,5 @@
 .sea :is(select,button) { cursor:pointer }
 .sea-service { --tone:var(--primary) }
-.sea-service[data-service="ships"] { --tone:#167751 }
-.sea-service[data-service="voyage"] { --tone:#136d9a }
-.dark .sea-service[data-service="ships"] { --tone:#70ddb0 }
-.dark .sea-service[data-service="voyage"] { --tone:#83cdf8 }
 .sea-service [data-slot="card-header"] {
   background:color-mix(in srgb,var(--tone) 10%,var(--card));
 }
@@ -36,18 +32,18 @@
   gap:12px;
   padding:18px 20px;
   border-radius:var(--radius-xl);
-  background:#066d82;
-  color:white;
+  background:var(--primary);
+  color:var(--primary-foreground);
   font-weight:600;
 }
-.sea-tools a:last-child { background:#12694f }
+.sea-tools a:last-child { background:var(--accent);color:var(--accent-foreground);border:1px solid var(--border) }
 .sea-tools a:hover { filter:brightness(1.1) }
 .sea-tools svg:last-child { margin-inline-start:auto;width:18px }
 .sea-modal {
   margin:auto;width:min(420px,92vw);padding:20px;border-radius:18px;
   color:var(--foreground);background:var(--popover);text-align:start
 }
-.sea-modal::backdrop {background:#081e31a1}
+.sea-modal::backdrop {background:rgb(0 0 0 / 55%)}
 .sea-modal > div {justify-content:space-between}
 .sea-modal h3 {font-size:18px;font-weight:700}
 .sea-modal label {display:block;margin-top:14px}
