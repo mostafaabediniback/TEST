@@ -2,36 +2,29 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Anchor, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, ChartColumn,
   ChevronRight, Clock, History, Route, Ship, X } from "lucide-react";
-import { useLocale } from "@/context/LocaleContext";
 import { usePortsByName } from "@/hooks/usePortsByName";
 import { useShipsByName } from "@/hooks/useShipsByName";
 
 const portTab = tab => id => "/ports/" + id + "?" + new URLSearchParams({ tab });
 const actions = {
   port: [
-    [Clock, "ورودهای مورد انتظار", "Expected arrivals", "الوصول المتوقع", "port", portTab("Expected arrivals")],
-    [ArrowLeftRight, "ورود و خروج شناورها", "Arrivals and departures", "الوصول والمغادرة", "port", portTab("Arrivals and departures")],
-    [ChartColumn, "آمار بندر", "Port statistics", "إحصاءات الميناء", "port", portTab("Statistics")],
+    { Icon: Clock, key: "expectedArrivals", kind: "port", to: portTab("Expected arrivals") },
+    { Icon: ArrowLeftRight, key: "movements", kind: "port", to: portTab("Arrivals and departures") },
+    { Icon: ChartColumn, key: "portStatistics", kind: "port", to: portTab("Statistics") },
   ],
   ships: [
-    [Ship, "مشخصات شناور", "Vessel details", "تفاصيل السفينة", "ship", id => "/ships/" + id],
-    [History, "سابقه سفرهای شناور", "Voyage history", "سجل رحلات السفينة", "ship", id => "/ships/" + id + "?tab=Voyages"],
-    [Anchor, "شناورهای حاضر در بندر", "Vessels in port", "السفن في الميناء", "port", portTab("In port")],
+    { Icon: Ship, key: "vesselDetails", kind: "ship", to: id => "/ships/" + id },
+    { Icon: History, key: "voyageHistory", kind: "ship", to: id => "/ships/" + id + "?tab=Voyages" },
+    { Icon: Anchor, key: "inPort", kind: "port", to: portTab("In port") },
   ],
   voyage: [
-    [Route, "سفرهای بین دو بندر", "Between two ports", "الرحلات بين ميناءين", "route",
-      (from, to) => "/voyage?" + new URLSearchParams({ departure_port_id: from, arrival_port_id: to })],
-    [ArrowUpFromLine, "سفرها از بندر مبدأ", "By departure port", "حسب ميناء المغادرة", "port", id => "/voyage?departure_port_id=" + id],
-    [ArrowDownToLine, "سفرها به بندر مقصد", "By arrival port", "حسب ميناء الوصول", "port", id => "/voyage?arrival_port_id=" + id],
+    { Icon: Route, key: "betweenPorts", kind: "route", to: (from, to) => "/voyage?" + new URLSearchParams({ departure_port_id: from, arrival_port_id: to }) },
+    { Icon: ArrowUpFromLine, key: "byDeparture", kind: "port", to: id => "/voyage?departure_port_id=" + id },
+    { Icon: ArrowDownToLine, key: "byArrival", kind: "port", to: id => "/voyage?arrival_port_id=" + id },
   ],
 };
-const ui = {
-  fa: [1,"نام بندر","نام شناور","بندر مبدأ","بندر مقصد","در حال جست‌وجو…","نتیجه‌ای پیدا نشد","دریافت اطلاعات ناموفق بود","بستن","تغییر","تلاش مجدد"],
-  en: [2,"Port name","Vessel name","Departure port","Arrival port","Searching…","No matches","Could not load results","Close","Change","Retry"],
-  ar: [3,"اسم الميناء","اسم السفينة","ميناء المغادرة","ميناء الوصول","جارٍ البحث…","لا توجد نتائج","تعذر تحميل النتائج","إغلاق","تغيير","إعادة المحاولة"],
-};
 
-function Picker({ ship, label, words, choose, exclude }) {
+function Picker({ ship, label, t, choose, exclude }) {
   const [value, setValue] = useState("");
   const [query, setQuery] = useState("");
   const term = value.trim();
@@ -52,10 +45,10 @@ function Picker({ ship, label, words, choose, exclude }) {
           onChange={event => setValue(event.target.value)} />
       </label>
       <div aria-live="polite" className="sea-results">
-        {!term ? null : !enabled || result.isPending ? words[5] :
+        {!term ? null : !enabled || result.isPending ? t("landing.picker.searching") :
           result.isError || !Array.isArray(result.data) ?
-            <button onClick={() => result.refetch()}>{words[7]} · {words[10]}</button> :
-          !rows.length ? words[6] : rows.map(row =>
+            <button onClick={() => result.refetch()}>{t("landing.picker.loadError")} · {t("landing.picker.retry")}</button> :
+          !rows.length ? t("landing.picker.noMatches") : rows.map(row =>
             <button key={row.id} onClick={() => choose(row)}>
               <bdi>{row.name}</bdi><small dir="ltr">{row.unlo_code || row.imo || "#" + row.id}</small>
             </button>
@@ -65,12 +58,14 @@ function Picker({ ship, label, words, choose, exclude }) {
   );
 }
 
-function ActionDialog({ action, words, dismiss }) {
+function ActionDialog({ action, t, dismiss }) {
   const dialog = useRef(null);
   const [origin, setOrigin] = useState(null);
   const navigate = useNavigate();
-  const kind = action[4];
-  const label = kind === "route" ? words[origin ? 4 : 3] : words[kind === "ship" ? 2 : 1];
+  const kind = action.kind;
+  const label = kind === "route"
+    ? t(origin ? "landing.picker.arrival" : "landing.picker.departure")
+    : t(kind === "ship" ? "landing.picker.vesselName" : "landing.picker.portName");
   useEffect(() => {
     const node = dialog.current;
     node.showModal();
@@ -80,33 +75,31 @@ function ActionDialog({ action, words, dismiss }) {
     if (kind === "route" && !origin) return setOrigin(row);
     const id = encodeURIComponent(row.id);
     dismiss();
-    navigate(origin ? action[5](origin.id, row.id) : action[5](id));
+    navigate(origin ? action.to(origin.id, row.id) : action.to(id));
   }
   return (
     <dialog ref={dialog} className="sea-modal" aria-labelledby="action-title" onCancel={dismiss}>
-      <div><h3 id="action-title">{action[words[0]]}</h3>
-        <button aria-label={words[8]} onClick={dismiss}><X size={19}/></button>
+      <div><h3 id="action-title">{t(`landing.actions.${action.key}`)}</h3>
+        <button aria-label={t("landing.picker.close")} onClick={dismiss}><X size={19}/></button>
       </div>
-      {origin && <button onClick={() => setOrigin(null)}>{words[3]} · {origin.name} ({words[9]})</button>}
+      {origin && <button onClick={() => setOrigin(null)}>{t("landing.picker.departure")} · {origin.name} ({t("landing.picker.change")})</button>}
       <Picker key={origin?.id ?? "first"} ship={kind === "ship"} label={label}
-        words={words} choose={choose} exclude={origin?.id}/>
+        t={t} choose={choose} exclude={origin?.id}/>
     </dialog>
   );
 }
 
-export default function QuickActions({ section }) {
-  const { locale } = useLocale();
-  const words = ui[locale];
+export default function QuickActions({ section, t }) {
   const [selected, setSelected] = useState(null);
   return (
     <div className="sea-actions">
       {actions[section].map(action => {
-        const Icon = action[0];
-        return <button key={action[2]} onClick={() => setSelected(action)} aria-haspopup="dialog">
-          <Icon size={17}/>{action[words[0]]}<ChevronRight size={15}/>
+        const Icon = action.Icon;
+        return <button key={action.key} onClick={() => setSelected(action)} aria-haspopup="dialog">
+          <Icon size={17}/>{t(`landing.actions.${action.key}`)}<ChevronRight size={15}/>
         </button>;
       })}
-      {selected && <ActionDialog action={selected} words={words} dismiss={() => setSelected(null)}/>}
+      {selected && <ActionDialog action={selected} t={t} dismiss={() => setSelected(null)}/>}
     </div>
   );
 }

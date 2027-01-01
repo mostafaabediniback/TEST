@@ -1,5 +1,50 @@
 {
   "quickAccess": "Quick access",
+  "landing": {
+    "subtitle": "Search for a port, a vessel or a voyage.",
+    "all": "View all",
+    "search": "Search",
+    "map": "Maritime map",
+    "stats": "Analytics dashboard",
+    "port": {
+      "name": "Ports",
+      "description": "Explore locations, facilities and port calls",
+      "hint": "Port name or code"
+    },
+    "ships": {
+      "name": "Vessels",
+      "description": "Find vessel details, positions and voyages",
+      "hint": "Vessel name or IMO"
+    },
+    "voyage": {
+      "name": "Voyages",
+      "description": "Check routes, departures and arrivals",
+      "hint": "Search voyages"
+    },
+    "actions": {
+      "expectedArrivals": "Expected arrivals",
+      "movements": "Arrivals and departures",
+      "portStatistics": "Port statistics",
+      "vesselDetails": "Vessel details",
+      "voyageHistory": "Voyage history",
+      "inPort": "Vessels in port",
+      "betweenPorts": "Between two ports",
+      "byDeparture": "By departure port",
+      "byArrival": "By arrival port"
+    },
+    "picker": {
+      "portName": "Port name",
+      "vesselName": "Vessel name",
+      "departure": "Departure port",
+      "arrival": "Arrival port",
+      "searching": "Searching…",
+      "noMatches": "No matches",
+      "loadError": "Could not load results",
+      "close": "Close",
+      "change": "Change",
+      "retry": "Retry"
+    }
+  },
   "home": "Home",
   "map": "Map",
   "users": "Users",

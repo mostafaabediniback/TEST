@@ -1,4 +1,4 @@
-.sea :is(select,button) { cursor:pointer }
+.sea button { cursor:pointer }
 .sea-service { --tone:var(--primary) }
 .sea-service [data-slot="card-header"] {
   background:color-mix(in srgb,var(--tone) 10%,var(--card));
@@ -24,7 +24,6 @@
 .sea-actions > button { border-radius:var(--radius-lg);padding-inline:6px }
 .sea-actions > button svg { color:var(--tone);flex-shrink:0 }
 .sea-actions > button svg:last-child { margin-inline-start:auto;color:var(--muted-foreground) }
-.sea:dir(rtl) :is(.sea-actions > button,.sea-tools a) svg:last-child { transform:scaleX(-1) }
 .sea-actions button:hover { background:var(--accent);color:var(--accent-foreground) }
 .sea-tools a {
   display:flex;
