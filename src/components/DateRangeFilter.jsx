@@ -1,7 +1,7 @@
 import { useLocale } from "@/context/LocaleContext";
 import { cn } from "@/lib/utils";
 import { faIR, getDateLib } from "@daypicker/persian";
-import { format } from "date-fns";
+import { endOfDay, format, startOfDay, subDays } from "date-fns";
 import { CalendarIcon, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -41,7 +41,8 @@ export default function DateRangeFilter({
   label: fieldLabel,
   compact = false,
 }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
+  const [custom, setCustom] = useState(false);
   const [calendarOverride, setCalendarOverride] = useState(null);
   const [calendarVisible, setCalendarVisible] = useState(true);
   const [activeTab, setActiveTab] = useState("from");
@@ -64,18 +65,14 @@ export default function DateRangeFilter({
     return () => clearTimeout(calendarTimer.current);
   }, []);
 
-  useEffect(() => {
-    if (!open || isSingle || dateRange?.from) return;
-
-    const from = new Date();
-    from.setDate(from.getDate() - 30);
-    from.setHours(0, 0, 0, 0);
-
-    onDateRangeChange?.({
-      ...dateRange,
-      from,
-    });
-  }, [open, isSingle, dateRange, onDateRangeChange]);
+  function handleOpenChange(next) {
+    if (next) {
+      setCustom(false);
+      setActiveTab(dateRange?.from && !dateRange?.to ? "to" : "from");
+      setValidationMessage("");
+    }
+    setOpen(next);
+  }
 
   function switchCalendar(type) {
     if (type === calendarType) return;
@@ -144,6 +141,8 @@ export default function DateRangeFilter({
   const normalizedFrom = dateOnly(dateRange?.from);
   const normalizedTo = dateOnly(dateRange?.to);
 
+  // Count today as one calendar day, including across daylight saving changes.
+  const today = startOfDay(new Date());
   const activeDate = isSingle
     ? normalizedDate
     : activeTab === "from"
@@ -231,7 +230,7 @@ export default function DateRangeFilter({
 
     onDateRangeChange?.({
       ...dateRange,
-      [activeTab]: selected,
+      [activeTab]: activeTab === "to" ? endOfDay(selected) : selected,
     });
 
     if (activeTab === "from") {
@@ -326,7 +325,7 @@ export default function DateRangeFilter({
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <div className={cn("relative min-w-0", compact ? "flex w-full" : "inline-flex w-max min-w-full")}>
         <PopoverTrigger
           title={displayLabel}
@@ -364,175 +363,218 @@ export default function DateRangeFilter({
 
       <PopoverContent
         dir={isPersian ? "rtl" : undefined}
-        className="w-[min(95vw,380px)] p-0"
+        className="w-[min(95vw,380px)] gap-0 p-0"
         align="start"
       >
-        <div className="border-t p-3">
-          <div
-            dir="ltr"
-            className="relative mx-auto grid w-full max-w-[240px] grid-cols-2 rounded-full bg-slate-100 p-1"
-            role="group"
-            aria-label="Calendar type"
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm",
-                "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                isPersian ? "translate-x-0" : "translate-x-full",
-              )}
-            />
-
-            <button
-              type="button"
-              aria-pressed={isPersian}
-              onClick={() => switchCalendar("persian")}
-              className={cn(
-                "relative z-10 rounded-full px-4 py-2 text-sm transition-colors duration-200",
-                isPersian
-                  ? "font-medium text-slate-900"
-                  : "text-slate-500 hover:text-slate-800",
-              )}
-            >
-              {text.persianCalendar}
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={!isPersian}
-              onClick={() => switchCalendar("gregorian")}
-              className={cn(
-                "relative z-10 rounded-full px-4 py-2 text-sm transition-colors duration-200",
-                !isPersian
-                  ? "font-medium text-slate-900"
-                  : "text-slate-500 hover:text-slate-800",
-              )}
-            >
-              {text.gregorianCalendar}
-            </button>
-          </div>
-        </div>
-
         {!isSingle && (
-          <div className="border-b p-2">
-            <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-xs font-medium text-muted-foreground">
-                {text.range}
-              </span>
+          <div className="grid grid-cols-2 gap-2 p-3" role="group" aria-label={text.range}>
+            {[1, 7, 30, 90].map(days => {
+              const from = subDays(today, days - 1);
+              const disabled = Boolean(
+                (normalizedMinDate && from < normalizedMinDate) ||
+                (normalizedMaxDate && today > normalizedMaxDate)
+              );
+              const selected = normalizedFrom?.getTime() === from.getTime() &&
+                normalizedTo?.getTime() === today.getTime();
+              return (
+                <Button
+                  key={days}
+                  type="button"
+                  variant={selected ? "default" : "outline"}
+                  aria-pressed={selected}
+                  disabled={disabled}
+                  onClick={() => {
+                    onDateRangeChange?.({ from, to: endOfDay(today) });
+                    setOpen(false);
+                  }}
+                >
+                  {t("datePresets.days" + days)}
+                </Button>
+              );
+            })}
+            <Button
+              type="button"
+              variant="secondary"
+              className="col-span-2"
+              aria-expanded={custom}
+              onClick={() => setCustom(!custom)}
+            >
+              <CalendarIcon />
+              {t("datePresets.custom")}
+            </Button>
+          </div>
+        )}
 
-              {hasValue && (
+        {(isSingle || custom) && (
+          <>
+            <div className="border-t p-3">
+              <div
+                dir="ltr"
+                className="relative mx-auto grid w-full max-w-[240px] grid-cols-2 rounded-full bg-slate-100 p-1"
+                role="group"
+                aria-label="Calendar type"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm",
+                    "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    isPersian ? "translate-x-0" : "translate-x-full",
+                  )}
+                />
+
+                <button
+                  type="button"
+                  aria-pressed={isPersian}
+                  onClick={() => switchCalendar("persian")}
+                  className={cn(
+                    "relative z-10 rounded-full px-4 py-2 text-sm transition-colors duration-200",
+                    isPersian
+                      ? "font-medium text-slate-900"
+                      : "text-slate-500 hover:text-slate-800",
+                  )}
+                >
+                  {text.persianCalendar}
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={!isPersian}
+                  onClick={() => switchCalendar("gregorian")}
+                  className={cn(
+                    "relative z-10 rounded-full px-4 py-2 text-sm transition-colors duration-200",
+                    !isPersian
+                      ? "font-medium text-slate-900"
+                      : "text-slate-500 hover:text-slate-800",
+                  )}
+                >
+                  {text.gregorianCalendar}
+                </button>
+              </div>
+            </div>
+
+            {!isSingle && (
+              <div className="border-b p-2">
+                <div className="mb-2 flex items-center justify-between px-1">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {text.range}
+                  </span>
+
+                  {hasValue && (
+                    <button
+                      type="button"
+                      onClick={() => clearSelection()}
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      {text.clearRange}
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("from");
+                      setValidationMessage("");
+                    }}
+                    aria-pressed={activeTab === "from"}
+                    className={cn(
+                      "rounded-lg border px-3 py-3 text-start text-sm transition-colors",
+                      activeTab === "from"
+                        ? "border-blue-300 bg-blue-50 text-blue-900 ring-1 ring-blue-200"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                    )}
+                  >
+                    <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-blue-700">
+                      {text.from} · {text.step1}
+                    </span>
+                    <span className="block font-semibold">
+                      {normalizedFrom
+                        ? formatDateLabel(normalizedFrom)
+                        : text.unset}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("to");
+                      setValidationMessage("");
+                    }}
+                    aria-pressed={activeTab === "to"}
+                    className={cn(
+                      "rounded-lg border px-3 py-3 text-start text-sm transition-colors",
+                      activeTab === "to"
+                        ? "border-purple-300 bg-purple-50 text-purple-900 ring-1 ring-purple-200"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                    )}
+                  >
+                    <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-purple-700">
+                      {text.to} · {text.step2}
+                    </span>
+                    <span className="block font-semibold">
+                      {normalizedTo ? formatDateLabel(normalizedTo) : text.unset}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {isSingle && hasValue && (
+              <div className="flex justify-end px-3 pt-3">
                 <button
                   type="button"
                   onClick={() => clearSelection()}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  {text.clearRange}
+                  {text.clearDate}
                 </button>
+              </div>
+            )}
+
+            {displayedValidationMessage && (
+              <p
+                role="alert"
+                className="mx-3 mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+              >
+                {displayedValidationMessage}
+              </p>
+            )}
+
+            <div
+              className={cn(
+                "p-2 transition-all duration-200 ease-out motion-reduce:transition-none",
+                calendarVisible
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-1 opacity-0",
               )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("from");
-                  setValidationMessage("");
-                }}
-                aria-pressed={activeTab === "from"}
-                className={cn(
-                  "rounded-lg border px-3 py-3 text-start text-sm transition-colors",
-                  activeTab === "from"
-                    ? "border-blue-300 bg-blue-50 text-blue-900 ring-1 ring-blue-200"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-                )}
-              >
-                <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-blue-700">
-                  {text.from} · {text.step1}
-                </span>
-                <span className="block font-semibold">
-                  {normalizedFrom
-                    ? formatDateLabel(normalizedFrom)
-                    : text.unset}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("to");
-                  setValidationMessage("");
-                }}
-                aria-pressed={activeTab === "to"}
-                className={cn(
-                  "rounded-lg border px-3 py-3 text-start text-sm transition-colors",
-                  activeTab === "to"
-                    ? "border-purple-300 bg-purple-50 text-purple-900 ring-1 ring-purple-200"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-                )}
-              >
-                <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-purple-700">
-                  {text.to} · {text.step2}
-                </span>
-                <span className="block font-semibold">
-                  {normalizedTo ? formatDateLabel(normalizedTo) : text.unset}
-                </span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {isSingle && hasValue && (
-          <div className="flex justify-end px-3 pt-3">
-            <button
-              type="button"
-              onClick={() => clearSelection()}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              {text.clearDate}
-            </button>
-          </div>
+              <Calendar
+                calendar={calendarType}
+                dir={isPersian ? "rtl" : undefined}
+                mode="single"
+                selected={activeDate}
+                onSelect={handleDateSelect}
+                disabled={isDisabled}
+                defaultMonth={activeDate ?? (isSingle ? undefined : normalizedFrom)}
+                modifiers={{
+                  range_start: normalizedFrom,
+                  range_end: normalizedTo,
+                  range_middle: isRangeMiddle,
+                }}
+                modifiersClassNames={{
+                  range_start: "!bg-primary !text-primary-foreground rounded-s-md",
+                  range_end: "!bg-primary !text-primary-foreground rounded-e-md",
+                  range_middle: "!bg-accent !text-accent-foreground rounded-none",
+                }}
+                className="w-full"
+              />
+            </div>
+          </>
         )}
-
-        {displayedValidationMessage && (
-          <p
-            role="alert"
-            className="mx-3 mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
-          >
-            {displayedValidationMessage}
-          </p>
-        )}
-
-        <div
-          className={cn(
-            "p-2 transition-all duration-200 ease-out motion-reduce:transition-none",
-            calendarVisible
-              ? "translate-y-0 opacity-100"
-              : "translate-y-1 opacity-0",
-          )}
-        >
-          <Calendar
-            calendar={calendarType}
-            dir={isPersian ? "rtl" : undefined}
-            mode="single"
-            selected={activeDate}
-            onSelect={handleDateSelect}
-            disabled={isDisabled}
-            defaultMonth={activeDate ?? (isSingle ? undefined : normalizedFrom)}
-            modifiers={{
-              range_start: normalizedFrom,
-              range_end: normalizedTo,
-              range_middle: isRangeMiddle,
-            }}
-            modifiersClassNames={{
-              range_start: "!bg-primary !text-primary-foreground rounded-s-md",
-              range_end: "!bg-primary !text-primary-foreground rounded-e-md",
-              range_middle: "!bg-accent !text-accent-foreground rounded-none",
-            }}
-            className="w-full"
-          />
-        </div>
       </PopoverContent>
     </Popover>
   );

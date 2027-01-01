@@ -49,6 +49,8 @@ function dateToUrl(value) {
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return "";
 
+    // Preserve the inclusive end of the selected day across URL round trips.
+    if (value.getHours() || value.getMinutes() || value.getSeconds()) return value.toISOString();
     const year = value.getFullYear();
     const month = String(value.getMonth() + 1).padStart(2, "0");
     const day = String(value.getDate()).padStart(2, "0");

@@ -1,4 +1,11 @@
 {
+  "datePresets": {
+    "days1": "Today",
+    "days7": "Last 7 days",
+    "days30": "Last 30 days",
+    "days90": "Last 90 days",
+    "custom": "Custom range"
+  },
   "quickAccess": "Quick access",
   "landing": {
     "subtitle": "Search for a port, a vessel or a voyage.",
