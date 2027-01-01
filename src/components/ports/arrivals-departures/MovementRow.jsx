@@ -29,7 +29,7 @@ export default function MovementRow({ movement }) {
       </TableCell>
 
       <TableCell className="text-slate-600">
-        {[movement.vessel_type, movement.vessel_subtype].filter(Boolean).join(" · ") || "—"}
+        {movement.vessel_subtype || "—"}
       </TableCell>
 
       <TableCell className="text-slate-600">

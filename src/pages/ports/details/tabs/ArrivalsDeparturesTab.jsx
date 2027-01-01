@@ -20,6 +20,12 @@ const FILTER_PARAM_NAMES = [
   "departureDateTo",
 ];
 
+const MOVEMENT_TABS = [
+  { value: "all", label: "All movements" },
+  { value: "arrival", label: "Arrivals" },
+  { value: "departure", label: "Departures" },
+];
+
 function dateFromUrl(value) {
   if (!value) return undefined;
 
@@ -254,7 +260,6 @@ export function ArrivalsDeparturesTab({ port, portId }) {
       vessel: voyage.ship?.name ?? "Unknown vessel",
       shipId: voyage.ship?.id,
       imo: voyage.ship?.imo,
-      vessel_type: voyage.ship?.vessel_type,
       vessel_subtype: voyage.ship?.vessel_subtype,
       flag: voyage.ship?.flag,
       status: voyage.navigational_status ?? "—",
@@ -285,7 +290,6 @@ export function ArrivalsDeparturesTab({ port, portId }) {
 
       <ArrivalsDeparturesFilters
         movementType={movementType}
-        onMovementTypeChange={handleMovementTypeChange}
         search={search}
         setSearch={setSearch}
         vesselName={vesselName}
@@ -310,22 +314,58 @@ export function ArrivalsDeparturesTab({ port, portId }) {
         onReset={handleReset}
       />
 
-      <MovementsTable
-        movements={movements}
-        isPending={isPending}
-        isError={isError}
-        error={error}
-      />
+      <div
+        role="tablist"
+        aria-label="Movement type"
+        className="flex gap-1 border-b border-slate-200"
+      >
+        {MOVEMENT_TABS.map((tab) => {
+          const isActive = tab.value === movementType;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              id={`movements-tab-${tab.value}`}
+              aria-selected={isActive}
+              aria-controls="movements-panel"
+              onClick={() => handleMovementTypeChange(tab.value)}
+              className={[
+                "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+                isActive
+                  ? "border-emerald-700 text-emerald-800"
+                  : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700",
+              ].join(" ")}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
-      <PortsPagination
-        page={page}
-        pageCount={pageCount}
-        pageSize={pageSize}
-        total={total}
-        isPending={isPending}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
+      <div
+        role="tabpanel"
+        id="movements-panel"
+        aria-labelledby={`movements-tab-${movementType}`}
+        className="space-y-4"
+      >
+        <MovementsTable
+          movements={movements}
+          isPending={isPending}
+          isError={isError}
+          error={error}
+        />
+
+        <PortsPagination
+          page={page}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          total={total}
+          isPending={isPending}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      </div>
     </div>
   );
 }

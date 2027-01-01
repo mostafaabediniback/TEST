@@ -25,10 +25,16 @@ export default function StopTimeFilters({
         placeholder="Vessel name"
         aria-label="Vessel name"
       />
+      <TableFilterInput
+        value={filters.vesselImo ?? ""}
+        onChange={(event) => onChange("vesselImo", event.target.value)}
+        placeholder="Vessel IMO"
+        aria-label="Vessel IMO"
+      />
       <VesselTypeDropdown
         selected={filters.vesselType ?? []}
         onChange={(selected) => onChange("vesselType", selected)}
-        placeholder="Vessel type/subtype"
+        placeholder="Vessel type"
       />
       <TypeDropdown
         multiple

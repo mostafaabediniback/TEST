@@ -45,7 +45,7 @@ export default function InPortFilters({
       <VesselTypeDropdown
         selected={vesselSubtype}
         onChange={setVesselSubtype}
-        placeholder="Vessel type/subtype"
+        placeholder="Vessel type"
       />
       <CountryDropdown
         selected={vesselFlag}

@@ -1,9 +1,7 @@
-import TableFilters, { TableFilterInput } from "@/components/shared/TableFilters";
 import DataTable from "@/components/shared/DataTable";
 import { TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
-import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useVoyagePositionsTimeline } from "@/hooks/useVoyagePositionsTimeline";
 import { formatTimestamp } from "@/lib/dateTime";
 
@@ -21,7 +19,7 @@ function formatDuration(from, to) {
 
   const totalMinutes = Math.max(
     0,
-    Math.floor((Number(to) - Number(from)) / 60)
+    Math.floor((Number(to) - Number(from)) / 60),
   );
 
   const days = Math.floor(totalMinutes / 1440);
@@ -38,52 +36,38 @@ function formatDuration(from, to) {
 }
 
 export default function VoyageTimelineTable({ voyage }) {
-  const [params, setParams] = useSearchParams();
-  const { state } = useLocation();
+  const [params] = useSearchParams();
   const appliedSearch = params.get("search") ?? "";
-  const [search, setSearch] = useState(appliedSearch);
-  useEffect(() => setSearch(appliedSearch), [appliedSearch]);
-  const { data: timelineData, isPending, isError } = useVoyagePositionsTimeline(voyage?.id, appliedSearch.trim() || undefined);
-
-  function applySearch(value) {
-    const trimmed = value.trim();
-    setSearch(trimmed);
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete("search");
-      if (trimmed) next.set("search", trimmed);
-      return next;
-    }, { replace: true, state });
-  }
+  const {
+    data: timelineData,
+    isPending,
+    isError,
+  } = useVoyagePositionsTimeline(voyage?.id, appliedSearch.trim() || undefined);
 
   return (
     <div className="space-y-3">
-<TableFilters onSearch={() => applySearch(search)} onReset={() => applySearch("")}>
-        <TableFilterInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search" />
-    </TableFilters>
       <Card className="py-0">
         <DataTable
           rows={timelineData ?? []}
-          headers={<>
-            <TableHead className="font-medium">Status</TableHead>
-            <TableHead className="font-medium">From</TableHead>
-            <TableHead className="font-medium">To</TableHead>
-            <TableHead className="font-medium">Time passed</TableHead>
-          </>}
+          headers={
+            <>
+              <TableHead className="font-medium">Status</TableHead>
+              <TableHead className="font-medium">From</TableHead>
+              <TableHead className="font-medium">To</TableHead>
+              <TableHead className="font-medium">Time passed</TableHead>
+            </>
+          }
           columnCount={4}
           isPending={isPending}
           isError={isError}
-          
           loadingText={"Loading timeline..."}
           errorText="Could not load timeline data."
           emptyText={"No timeline data available."}
-          
         >
-          
           {(timelineData ?? []).map((item, index) => (
             <TableRow key={`${item.from_time}-${item.to_time}-${index}`}>
               <TableCell className="font-medium text-slate-800">
-                {item.status ||"Unknown"}
+                {item.status || "Unknown"}
               </TableCell>
               <TableCell className="text-slate-600">
                 {formatTimelineTime(item.from_time)}
@@ -96,7 +80,6 @@ export default function VoyageTimelineTable({ voyage }) {
               </TableCell>
             </TableRow>
           ))}
-        
         </DataTable>
       </Card>
     </div>

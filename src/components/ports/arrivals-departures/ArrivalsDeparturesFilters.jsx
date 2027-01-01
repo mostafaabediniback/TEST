@@ -1,5 +1,4 @@
 import TableFilters, { TableFilterInput } from "@/components/shared/TableFilters";
-import { Button } from "@/components/ui/button";
 import VesselTypeDropdown from "@/components/ships/VesselTypeDropdown";
 import CountryDropdown from "@/components/ships/CountryDropdown";
 import TypeDropdown from "@/components/TypeDropdown";
@@ -7,7 +6,6 @@ import DateRangeField from "./DateRangeField";
 
 export default function ArrivalsDeparturesFilters({
   movementType,
-  onMovementTypeChange,
   search,
   setSearch,
   vesselName,
@@ -32,27 +30,7 @@ export default function ArrivalsDeparturesFilters({
   onReset,
 }) {
   return (
-    <TableFilters
-      onSearch={onSearch}
-      onReset={onReset}
-      extra={
-        [
-          { value: "all", label: "All movements" },
-          { value: "arrival", label: "Arrived" },
-          { value: "departure", label: "Departed" },
-        ].map(({ value, label }) => (
-          <Button
-            key={value}
-            type="button"
-            variant={movementType === value ? "default" : "outline"}
-            onClick={() => onMovementTypeChange(value)}
-            aria-pressed={movementType === value}
-          >
-            {label}
-          </Button>
-        ))
-      }
-    >
+    <TableFilters onSearch={onSearch} onReset={onReset}>
       <TableFilterInput
         value={search}
         onChange={(event) => setSearch(event.target.value)}
@@ -74,7 +52,7 @@ export default function ArrivalsDeparturesFilters({
       <VesselTypeDropdown
         selected={vesselType}
         onChange={(selected) => setVesselType(selected ?? [])}
-        placeholder="Vessel type/subtype"
+        placeholder="Vessel type"
       />
       <CountryDropdown
         selected={vesselFlag}

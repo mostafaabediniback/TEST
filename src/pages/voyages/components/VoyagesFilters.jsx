@@ -41,7 +41,7 @@ export default function VoyagesFilters({
       <VesselTypeDropdown
         selected={filters.vessel_subtype ?? []}
         onChange={(value) => updateFilter("vessel_subtype", value)}
-        placeholder="Vessel type/subtype"
+        placeholder="Vessel type"
       />
       <PortNameDropdown
         selectedId={filters.departure_port_id}

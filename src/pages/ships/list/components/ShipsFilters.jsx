@@ -31,7 +31,7 @@ export default function ShipsFilters({
       <VesselTypeDropdown
         selected={filters.vessel_type ?? []}
         onChange={(selected) => onFilterChange("vessel_type", selected)}
-        placeholder="Vessel type/subtype"
+        placeholder="Vessel type"
       />
       <CountryDropdown
         selected={filters.flag ?? ""}

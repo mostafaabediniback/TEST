@@ -35,23 +35,28 @@ export default function ShipsTable({
   onViewDetails,
 }) {
   const { t } = useLocale();
-  const imoStatus = imoStatusOptions[filters?.imo_status] ? filters.imo_status : "any";
+  const imoStatus = imoStatusOptions[filters?.imo_status]
+    ? filters.imo_status
+    : "any";
   const currentImoOption = imoStatusOptions[imoStatus];
 
   function renderCell(ship, key) {
-    if (key === "flag") return ship.flag ? <VesselFlag country={ship.flag} /> : "—";
+    if (key === "flag")
+      return ship.flag ? <VesselFlag country={ship.flag} /> : "—";
 
     if (key === "vessel_type_subtype") {
-      return ship.vessel_type || ship.vessel_subtype
-        ? `${ship.vessel_type || "—"} / ${ship.vessel_subtype || "—"}`
-        : "—";
+      return ship.vessel_subtype || "—";
     }
 
     if (ship[key] == null || ship[key] === "") {
       return <span className="text-muted-foreground">—</span>;
     }
 
-    return key === "imo" ? <Badge variant="outline">{ship[key]}</Badge> : ship[key];
+    return key === "imo" ? (
+      <Badge variant="outline">{ship[key]}</Badge>
+    ) : (
+      ship[key]
+    );
   }
 
   const tableColumns = [
@@ -71,7 +76,16 @@ export default function ShipsTable({
               aria-label={`IMO filter: ${currentImoOption.label}. Click to show ${currentImoOption.nextLabel}.`}
               onClick={() => onImoStatusChange(currentImoOption.next)}
             >
-              <Filter aria-hidden="true" className={imoStatus === "has_imo" ? "text-primary" : imoStatus === "no_imo" ? "text-destructive" : "text-muted-foreground"} />
+              <Filter
+                aria-hidden="true"
+                className={
+                  imoStatus === "has_imo"
+                    ? "text-primary"
+                    : imoStatus === "no_imo"
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                }
+              />
             </Button>
             <span>{t(column.labelKey)}</span>
           </div>

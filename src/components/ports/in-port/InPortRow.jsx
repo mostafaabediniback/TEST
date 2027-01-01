@@ -16,18 +16,17 @@ export default function InPortRow({ voyage }) {
             <Link
               to={`/ships/${encodeURIComponent(ship.id)}`}
               className="text-emerald-800 underline-offset-4 hover:underline"
->
+            >
               {ship.name ?? "Unknown vessel"}
             </Link>
           ) : (
-            ship?.name ?? "Unknown vessel"
+            (ship?.name ?? "Unknown vessel")
           )}
         </div>
       </TableCell>
       <TableCell className="text-slate-600">{ship?.imo ?? "—"}</TableCell>
       <TableCell className="text-slate-600">
-        {[ship?.vessel_type, ship?.vessel_subtype].filter(Boolean).join(" · ") ||
-          "—"}
+        {ship?.vessel_subtype || "—"}
       </TableCell>
       <TableCell className="text-slate-600">
         <VesselFlag country={ship?.flag} />

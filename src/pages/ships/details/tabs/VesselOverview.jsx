@@ -6,8 +6,10 @@ import TimestampWithRelative from "@/components/TimestampWithRelative";
 import DetailFields from "@/components/detail/DetailFields";
 import {
   AIS_TIMESTAMP_FORMAT,
+  formatRelativeTime,
   formatTimestamp,
   formatVesselTimestamp,
+  timestampToDate,
 } from "@/lib/dateTime";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/context/LocaleContext";
@@ -29,7 +31,14 @@ export default function VesselOverview({
   // Merge both objects so ship fields remain available when summary is empty.
   const details = { ...ship, ...summary };
   const name = ship.name || details.name || "Unnamed vessel";
-  const vesselType = ship.vessel_type || details.vessel_type || "Vessel";
+  const vesselType =
+    ship.vessel_type ||
+    details.vessel_type ||
+    details.vessel_subtype ||
+    "Vessel";
+  const vesselSubType = details.vessel_subtype || ship.vessel_subtype || "Vessel";
+  const date = timestampToDate(details.position_time ?? position.position_time);
+  const relative = formatRelativeTime(date);
 
   // Map coordinates use [longitude, latitude]; AIS position fields use lat/lon.
   const latitude = coordinates?.[1] ?? position.lat;
@@ -116,8 +125,8 @@ export default function VesselOverview({
   const vesselImage = imageUrl ?? ship.main_image ?? details.main_image ?? null;
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      <div className="space-y-5">
+    <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+      <div className="space-y-2">
         <DetailCard title="Current voyage">
           <div className="relative h-72 overflow-hidden rounded-md bg-slate-100">
             {hasCoordinates ? (
@@ -153,21 +162,23 @@ export default function VesselOverview({
             <VoyageTimelineTable voyage={voyage} />
           </div>
         </DetailCard>
+      </div>
 
-        <DetailCard title="Summary">
+      <div className="space-y-2">
+        <DetailCard className="text-xs" title="Summary ">
           <h3 className="font-medium text-slate-800">Where is the ship?</h3>
 
           <p className="mt-2 text-sm leading-6 text-slate-600">
             {summary.location ? (
               <>
-                {vesselType} <strong>{name}</strong> is currently located in{" "}
-                <strong>{summary.location}</strong>.
+                {vesselSubType} <strong>{name}</strong> is currently located in{" "}
+                <strong>{summary.location}</strong> (reported {relative}).
               </>
             ) : hasCoordinates ? (
               <>
-                <strong>{name}</strong> was last reported on{" "}
+                {vesselSubType} <strong>{name}</strong> was last reported on{" "}
                 <strong>
-                  {lat.toFixed(4)}°, {lon.toFixed(4)}°
+                  {lat.toFixed(4)}°, {lon.toFixed(4)}° (reported {relative})
                 </strong>
                 .
               </>
@@ -183,22 +194,21 @@ export default function VesselOverview({
           <p className="mt-2 text-sm leading-6 text-slate-600">
             <strong>{name}</strong>
             {details.imo ? ` (IMO: ${details.imo})` : ""} is a{" "}
-            <strong>{vesselType}</strong>
+            <strong>{vesselSubType}</strong>
             {details.flag ? (
               <>
                 {" "}
                 and is sailing under the flag of <strong>{details.flag}</strong>
               </>
-            ) : null}
-            .{summary.description ? ` ${summary.description}` : ""}
+            ) : null}.
+            {summary.loa ? `Her length overall (LOA) is ${summary.loa} meters and her width is 
+            ${summary.width} meters.` : ""}
+            {summary.description ? ` ${summary.description}` : ""}
           </p>
         </DetailCard>
-      </div>
-
-      <div className="space-y-5">
-        <div className="grid gap-5 2xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           <DetailCard title="General">
-            <div className="mb-4 h-48 overflow-hidden rounded-md bg-slate-100">
+            <div className="mb-4 h-48 overflow-hidden rounded-md bg-slate-100 text-xs">
               {vesselImage ? (
                 <img
                   src={vesselImage}

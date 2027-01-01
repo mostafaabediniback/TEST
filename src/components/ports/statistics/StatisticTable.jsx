@@ -34,65 +34,87 @@ export default function StatisticTable({
   return (
     <Card className="overflow-hidden !p-0">
       <div className="border-b px-4 py-3">
-        <h4 className="font-semibold text-slate-900">{config.title}</h4>
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+          <h4 className="text-sm font-semibold text-slate-700">
+            {config.title}
+          </h4>
+
+          <div className="flex items-baseline gap-2 rounded-full bg-slate-100 px-3 py-1">
+            <span className="text-xs font-medium text-slate-500">Total</span>
+            <span className="text-xs font-bold tabular-nums text-slate-900">
+              {data?.sum ?? "—"}
+            </span>
+          </div>
+        </div>
       </div>
 
-<DataTable
-          rows={items}
-          headers={<>
-              <TableHead className="font-medium">
-                {config.field.replaceAll("_","")}
-              </TableHead>
-              <TableHead className="text-right font-medium">Value</TableHead>
-            </>}
-          columnCount={2}
-          isPending={isPending}
-          isError={isError}
-          error={error}
-          loadingText={"Loading…"}
-          errorText={"Could not load statistics."}
-          emptyText={"No statistics found."}
-          className="min-w-[250px]"
-        >
-          {items.map((item, index) => {
-                const label = item[config.field] ??"Unknown";
-                const relatedPortId = config.portQueryParam
-                  ? item[config.portQueryParam]
-                  : (item.id ?? item.port_id);
+      <DataTable
+        rows={items}
+        headers={
+          <>
+            <TableHead className="font-medium">
+              {config.field === "subtype" ? "Vessel Type" : config.field.replaceAll("_", " ")}
+            </TableHead>
+            <TableHead className="text-right font-medium">Value</TableHead>
+            <TableHead className="text-right font-medium">Percent</TableHead>
+          </>
+        }
+        columnCount={3}
+        isPending={isPending}
+        isError={isError}
+        error={error}
+        loadingText={"Loading…"}
+        errorText={"Could not load statistics."}
+        emptyText={"No statistics found."}
+        className="min-w-[250px]"
+      >
+        {items.map((item, index) => {
+          const label = item[config.field] ?? "Unknown";
+          const relatedPortId = config.portQueryParam
+            ? item[config.portQueryParam]
+            : (item.id ?? item.port_id);
 
-                return (
-                  <TableRow key={`${relatedPortId ?? label}-${index}`}>
-                    <TableCell className="text-slate-700">
-                      {config.portQueryParam && relatedPortId != null ? (
-                        <Link
-                          to={`/ports/${encodeURIComponent(relatedPortId)}`}
-                          className="font-medium text-emerald-800 underline-offset-4 hover:underline"
-                        >
-                          {label}
-                        </Link>
-                      ) : config.title.includes("Vessel flags") ? (
-                        <VesselFlag country={item[config.field]} />
-                      ) : (
-                        label
-                      )}
-                    </TableCell>
+          return (
+            <TableRow key={`${relatedPortId ?? label}-${index}`}>
+              <TableCell className="text-slate-700">
+                {config.portQueryParam && relatedPortId != null ? (
+                  <Link
+                    to={`/ports/${encodeURIComponent(relatedPortId)}`}
+                    className="font-medium text-emerald-800 underline-offset-4 hover:underline"
+                  >
+                    {label}
+                  </Link>
+                ) : config.isFlag ? (
+                  <VesselFlag country={item[config.field]} />
+                ) : (
+                  label
+                )}
+              </TableCell>
 
-                    <TableCell className="text-right font-medium text-slate-900">
-                      {config.portQueryParam && relatedPortId != null ? (
-                        <Link
-                          to={`/voyage?${config.portQueryParam}=${encodeURIComponent(relatedPortId)}&${config.currentPortQueryParam}=${encodeURIComponent(portId)}`}
-                          className="text-emerald-800 underline-offset-4 hover:underline"
-                        >
-                          {item.value ?? 0}
-                        </Link>
-                      ) : (
-                        item.value ?? 0
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-        </DataTable>
+              <TableCell className="text-right font-medium text-slate-900">
+                {config.portQueryParam && relatedPortId != null ? (
+                  <Link
+                    to={`/voyage?${config.portQueryParam}=${encodeURIComponent(relatedPortId)}&${config.currentPortQueryParam}=${encodeURIComponent(portId)}`}
+                    className="text-emerald-800 underline-offset-4 hover:underline"
+                  >
+                    {item.value ?? 0}
+                  </Link>
+                ) : (
+                  (item.value ?? 0)
+                )}
+              </TableCell>
+
+              <TableCell className="text-right font-medium text-slate-900">
+                {item.percent != null
+                  ? `
+                  ${item.percent ?? 0}
+                `
+                  : "-"}
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </DataTable>
 
       <div className="border-t p-3">
         <PortsPagination

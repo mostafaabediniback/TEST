@@ -39,7 +39,7 @@ export default function ExpectedArrivalsFilters({
       <VesselTypeDropdown
         selected={filters.vessel_type}
         onChange={(selected) => updateFilter("vessel_type", selected)}
-        placeholder="Vessel type/subtype"
+        placeholder="Vessel type"
       />
       <CountryDropdown
         selected={filters.vessel_flag}
