@@ -1,4 +1,4 @@
-import { LayoutDashboard, PanelsTopLeft, Pin } from "lucide-react";
+import { LayoutGrid, LayoutDashboard, PanelsTopLeft, Pin } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar as SidebarRoot,
@@ -27,6 +27,11 @@ const items = [
     icon: PanelsTopLeft,
     to: "/dashboard/0/0/0",
     activePaths: ["/dashboard"],
+  },
+  {
+    label: "quickAccess",
+    icon: LayoutGrid,
+    to: "/landing",
   },
   {
     label: "Dashboard",

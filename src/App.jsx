@@ -4,6 +4,7 @@ import "flag-icons/css/flag-icons.min.css";
 
 import StartupIntro from "./components/layout/StartupIntro";
 import Dashboard from "./pages/Dashboard";
+import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 import ShipDetails from "@/pages/ships/details/ShipDetails";
 import Ships from "@/pages/ships/list/Ships";
@@ -34,6 +35,7 @@ function App() {
                         element={<Navigate to="/dashboard/3/5/3" replace />}
                       />
 
+                      <Route path="/landing" element={<Landing />} />
                       <Route path="/home" element={<Home />} />
                       <Route path="/ships" element={<Ships />} />
                       <Route path="/ships/:id" element={<ShipDetails />} />
