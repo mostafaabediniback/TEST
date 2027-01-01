@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 5072)
-Total output lines: 622
-
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { Anchor, MapPin, Search, Ship } from "lucide-react";
@@ -366,7 +363,13 @@ export default function AppSearch({ className }) {
         onClick={() => setOpen(true)}
         className={cn(
           "relative z-[1100] h-9 !w-full shrink-0 justify-center p-0",
-          "text-muted-f…72 tokens truncated…den rounded border bg-muted px-1.5 py-0.5 text-xs sm:inline-block">
+          "text-muted-foreground sm:h-10 sm:w-64 sm:justify-start sm:gap-2 sm:px-3",
+          className,
+        )}
+      >
+        <Search aria-hidden="true" className="size-4 shrink-0" />
+        <span className="sr-only sm:not-sr-only sm:inline">Search...</span>
+        <kbd className="ml-auto hidden rounded border bg-muted px-1.5 py-0.5 text-xs sm:inline-block">
           Ctrl K
         </kbd>
       </Button>
