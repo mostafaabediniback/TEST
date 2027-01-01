@@ -1,6 +1,6 @@
 import { useLocale } from "@/context/LocaleContext";
 import { cn } from "@/lib/utils";
-import { faIR, getDateLib } from "@dayPicker/persian";
+import { faIR, getDateLib } from "@daypicker/persian";
 import { format } from "date-fns";
 import { CalendarIcon, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
